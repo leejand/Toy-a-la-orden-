@@ -1,0 +1,385 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource/titan-one/400.css';
+@import '@fontsource-variable/fredoka/index.css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* ─────────────────────────────────────────────
+   Toy a la Orden · tokens del manual de marca
+   ───────────────────────────────────────────── */
+@theme {
+  --font-display: 'Titan One', 'Fredoka Variable', system-ui, sans-serif;
+  --font-sans: 'Fredoka Variable', 'Fredoka', system-ui, sans-serif;
+
+  /* Principales */
+  --color-morado: #540390;
+  --color-amarillo: #fdd501;
+  --color-rojo: #d50423;
+  --color-azul: #023684;
+  /* Secundarios (la pandilla) y neutros */
+  --color-gorra: #7023b8;
+  --color-pelota: #0070d6;
+  --color-dino: #92c918;
+  --color-osito: #e1760a;
+  --color-crema: #fcf3e6;
+  --color-tinta: #151837;
+
+  --radius-card: 24px;
+
+  --shadow-sticker: 0 6px 0 0 var(--color-tinta);
+  --shadow-sticker-sm: 0 4px 0 0 var(--color-tinta);
+  --shadow-sticker-lg: 0 10px 0 0 var(--color-tinta);
+
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-power2: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-wiggle: wiggle 2.4s ease-in-out infinite;
+  --animate-spin-slow: spin 14s linear infinite;
+  --animate-bob: bob 2.2s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--r, 0deg));
+    }
+    50% {
+      transform: translateY(-14px) rotate(var(--r, 0deg));
+    }
+  }
+  @keyframes wiggle {
+    0%,
+    100% {
+      transform: rotate(-6deg);
+    }
+    50% {
+      transform: rotate(6deg);
+    }
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0) scaleY(1);
+    }
+    45% {
+      transform: translateY(-10px) scaleY(1.02);
+    }
+    55% {
+      transform: translateY(-10px) scaleY(1.02);
+    }
+  }
+}
+
+/* shadcn/ui tokens mapeados a la marca */
+:root {
+  --radius: 1.5rem;
+  --background: #fcf3e6;
+  --foreground: #151837;
+  --card: #ffffff;
+  --card-foreground: #151837;
+  --popover: #ffffff;
+  --popover-foreground: #151837;
+  --primary: #540390;
+  --primary-foreground: #ffffff;
+  --secondary: #fdd501;
+  --secondary-foreground: #151837;
+  --muted: #f3e7d6;
+  --muted-foreground: #4b4e6d;
+  --accent: #fdd501;
+  --accent-foreground: #151837;
+  --destructive: #d50423;
+  --border: #151837;
+  --input: #151837;
+  --ring: #0070d6;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 12px);
+  --radius-md: calc(var(--radius) - 8px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+  /* Fondo único Azul Pelota (manual de marca, secundarios) */
+  body {
+    @apply bg-pelota font-sans text-white;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-amarillo);
+    color: var(--color-tinta);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-amarillo);
+    outline-offset: 3px;
+  }
+  /* Sobre superficies claras el foco vuelve a ser azul */
+  .surface-light :focus-visible,
+  .sticker-card :focus-visible {
+    outline-color: var(--color-pelota);
+  }
+  img {
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   Componentes de marca (efecto sticker)
+   ───────────────────────────────────────────── */
+@layer components {
+  .bg-confeti {
+    background-color: var(--color-morado);
+    background-image: url('/brand/patterns/patron_morado.svg');
+    background-size: 240px 240px;
+  }
+  .bg-confeti-claro {
+    background-color: var(--color-crema);
+    background-image: url('/brand/patterns/patron_claro.svg');
+    background-size: 240px 240px;
+  }
+  /* Variantes suaves para zonas con mucho texto (el confeti no compite con la lectura) */
+  .bg-confeti-suave {
+    background-color: var(--color-morado);
+    background-image:
+      linear-gradient(rgb(84 3 144 / 0.72), rgb(84 3 144 / 0.72)),
+      url('/brand/patterns/patron_morado.svg');
+    background-size: auto, 240px 240px;
+  }
+  .bg-confeti-claro-suave {
+    background-color: var(--color-crema);
+    background-image:
+      linear-gradient(rgb(252 243 230 / 0.7), rgb(252 243 230 / 0.7)),
+      url('/brand/patterns/patron_claro.svg');
+    background-size: auto, 240px 240px;
+  }
+
+  /* Titulares estilo logo: relleno amarillo, contorno y volumen azul */
+  .title-logo {
+    font-family: var(--font-display);
+    color: var(--color-amarillo);
+    -webkit-text-stroke: 0.09em var(--color-azul);
+    paint-order: stroke fill;
+    text-shadow:
+      0 0.06em 0 var(--color-azul),
+      0 0.1em 0 var(--color-azul),
+      0 0.13em 0 var(--color-azul);
+    letter-spacing: 0.01em;
+  }
+  .title-logo-sm {
+    font-family: var(--font-display);
+    color: var(--color-amarillo);
+    -webkit-text-stroke: 0.08em var(--color-azul);
+    paint-order: stroke fill;
+    text-shadow: 0 0.08em 0 var(--color-azul);
+  }
+
+  /* Banderín rojo inclinado con letra amarilla */
+  .banderin {
+    display: inline-block;
+    font-family: var(--font-display);
+    color: var(--color-amarillo);
+    background: var(--color-rojo);
+    border: 3px solid var(--color-tinta);
+    box-shadow: var(--shadow-sticker-sm);
+    padding: 0.15em 0.6em;
+    transform: rotate(-3deg);
+  }
+
+  .sticker-card {
+    color: var(--color-tinta);
+    background: #fff;
+    border: 3px solid var(--color-tinta);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sticker);
+  }
+
+  /* Botón píldora con contorno grueso y sombra sólida */
+  .btn-toy {
+    --btn-bg: var(--color-amarillo);
+    --btn-fg: var(--color-tinta);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 3px solid var(--color-tinta);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+    line-height: 1;
+    box-shadow: 0 5px 0 0 var(--color-tinta);
+    transition:
+      transform 0.35s var(--ease-bounce),
+      box-shadow 0.35s var(--ease-bounce),
+      background-color 0.2s ease;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) {
+    .btn-toy:hover {
+      transform: translateY(-3px) rotate(-1.5deg);
+      box-shadow: 0 8px 0 0 var(--color-tinta);
+    }
+  }
+  .btn-toy:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 0 var(--color-tinta);
+    transition-duration: 0.08s;
+  }
+  .btn-toy:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn-toy[data-variant='morado'] {
+    --btn-bg: var(--color-morado);
+    --btn-fg: #fff;
+  }
+  .btn-toy[data-variant='rojo'] {
+    --btn-bg: var(--color-rojo);
+    --btn-fg: var(--color-amarillo);
+  }
+  .btn-toy[data-variant='blanco'] {
+    --btn-bg: #fff;
+    --btn-fg: var(--color-tinta);
+  }
+  .btn-toy[data-variant='whatsapp'] {
+    --btn-bg: #25d366;
+    --btn-fg: var(--color-tinta);
+  }
+
+  /* Botón minimalista: contorno fino que se rellena al pasar el mouse */
+  .btn-line {
+    --line-fill: var(--color-amarillo);
+    --line-fg: var(--color-tinta);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 1.4rem;
+    border: 2px solid currentColor;
+    border-radius: 8px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 0.3s var(--ease-out-expo),
+      color 0.3s var(--ease-out-expo),
+      border-color 0.3s var(--ease-out-expo),
+      border-radius 0.45s var(--ease-bounce),
+      transform 0.45s var(--ease-bounce);
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) {
+    .btn-line:hover,
+    .group:hover .btn-line {
+      background: var(--line-fill);
+      border-color: var(--line-fill);
+      color: var(--line-fg);
+      border-radius: 18px;
+      transform: scale(1.06);
+    }
+  }
+  .btn-line:active {
+    transform: scale(0.96);
+  }
+
+  /* Separador fino entre secciones (como el c-border de la referencia) */
+  .rule {
+    height: 2px;
+    background: rgb(255 255 255 / 0.22);
+    border-radius: 2px;
+  }
+
+  .tag-nuevo {
+    display: inline-block;
+    font-family: var(--font-display);
+    background: var(--color-rojo);
+    color: #fff;
+    border: 3px solid var(--color-tinta);
+    padding: 0.2em 0.6em;
+    transform: rotate(-6deg);
+    box-shadow: var(--shadow-sticker-sm);
+  }
+
+  /* Letras del hero: cada una animable individualmente */
+  .hero-letter {
+    display: inline-block;
+    will-change: transform;
+    transform-origin: 50% 100%;
+  }
+
+  .boxy-walker {
+    will-change: transform;
+  }
+
+  .rail-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+}
+
+/* La cortina de intro no tapa la página si ya se vio en la sesión o si hay movimiento reducido */
+.intro-seen .intro-curtain {
+  transform: translateY(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-curtain {
+    display: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

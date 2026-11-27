@@ -1,0 +1,77 @@
+/// <reference types="vite/client" />
+import type { ReactNode } from 'react'
+import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
+import appCss from '@/styles.css?url'
+import { SmoothScroll } from '@/components/fx/smooth-scroll'
+import { introSeenScript, PageTransitionProvider } from '@/components/fx/page-transition'
+import { Header } from '@/components/layout/header'
+import { Footer } from '@/components/layout/footer'
+import { CartSheet } from '@/components/shop/cart-sheet'
+import { FloatingCart } from '@/components/shop/floating-cart'
+import { Toaster } from '@/components/ui/sonner'
+import { site } from '@/config/site'
+
+export const Route = createRootRoute({
+  head: () => ({
+    meta: [
+      { charSet: 'utf-8' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { title: `${site.name} · Juguetería en ${site.city}` },
+      { name: 'description', content: site.description },
+      { name: 'theme-color', content: '#0070D6' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:title', content: `${site.name} · ${site.slogan}` },
+      { property: 'og:description', content: site.description },
+      { property: 'og:image', content: '/og.jpg' },
+      { property: 'og:locale', content: 'es_CO' },
+      { name: 'twitter:card', content: 'summary_large_image' },
+    ],
+    links: [
+      { rel: 'stylesheet', href: appCss },
+      { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+      { rel: 'icon', type: 'image/png', href: '/favicon-32.png', sizes: '32x32' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      { rel: 'preload', as: 'image', href: '/brand/boxy/principal.webp' },
+    ],
+    scripts: [{ children: introSeenScript }],
+  }),
+  shellComponent: RootDocument,
+  component: RootLayout,
+})
+
+function RootLayout() {
+  return (
+    <SmoothScroll>
+      <PageTransitionProvider>
+        <a
+          href="#contenido"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:rounded-full focus:bg-amarillo focus:px-5 focus:py-3 focus:font-semibold"
+        >
+          Saltar al contenido
+        </a>
+        <Header />
+        <main id="contenido" tabIndex={-1} className="outline-none">
+          <Outlet />
+        </main>
+        <Footer />
+        <CartSheet />
+        <FloatingCart />
+        <Toaster position="bottom-center" offset={96} mobileOffset={{ bottom: 84 }} />
+      </PageTransitionProvider>
+    </SmoothScroll>
+  )
+}
+
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    <html lang="es-CO" suppressHydrationWarning>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  )
+}

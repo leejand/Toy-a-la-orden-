@@ -1,0 +1,42 @@
+import { site } from '@/config/site'
+import { formatPrice } from '@/data/catalog'
+import type { CartItem } from '@/lib/cart'
+import type { CheckoutValues } from '@/lib/checkout-schema'
+
+export function whatsappUrl(text: string, phone: string = site.whatsappNumber) {
+  const digits = phone.replace(/\D/g, '')
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
+}
+
+export function buildOrderMessage(items: CartItem[], total: number, customer?: CheckoutValues) {
+  const lines: string[] = []
+  lines.push(`¡Hola, ${site.name}! 👋 Quiero hacer este pedido:`)
+  lines.push('')
+  items.forEach((i, idx) => {
+    lines.push(`${idx + 1}. ${i.product.name} × ${i.qty} — ${formatPrice(i.lineTotal)}`)
+  })
+  lines.push('')
+  lines.push(`🧾 *Total: ${formatPrice(total)}*`)
+  if (customer) {
+    lines.push('')
+    lines.push(`👤 Nombre: ${customer.name}`)
+    if (customer.phone) lines.push(`📞 Teléfono: ${customer.phone}`)
+    if (customer.delivery === 'domicilio') {
+      lines.push(`🚚 Entrega: Domicilio`)
+      lines.push(`📍 Dirección: ${customer.address}${customer.neighborhood ? ` (${customer.neighborhood})` : ''}`)
+    } else {
+      lines.push(`🏬 Entrega: Recoger en tienda`)
+    }
+    if (customer.giftWrap) lines.push('🎁 Quiero que lo envuelvan para regalo')
+    if (customer.notes) lines.push(`📝 Notas: ${customer.notes}`)
+  }
+  lines.push('')
+  lines.push('¿Me confirman disponibilidad y el valor del envío? ¡Gracias!')
+  return lines.join('\n')
+}
+
+export function buildProductQuestion(name: string, price: number) {
+  return `¡Hola, ${site.name}! 👋 Me interesa el juguete *${name}* (${formatPrice(price)}). ¿Está disponible?`
+}
+
+export const greetingMessage = `¡Hola, ${site.name}! 👋 Quiero información sobre sus juguetes.`

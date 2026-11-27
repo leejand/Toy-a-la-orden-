@@ -1,0 +1,350 @@
+import { useEffect, useRef, useState } from 'react'
+import { createFileRoute } from '@tanstack/react-router'
+import { Controller, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { ArrowLeft, Check, Trash2 } from 'lucide-react'
+import { TLink } from '@/components/fx/page-transition'
+import { useSmoothScroll } from '@/components/fx/smooth-scroll'
+import { QtyStepper } from '@/components/shop/qty-stepper'
+import { ProductVisual } from '@/components/shop/product-visual'
+import { WhatsAppIcon } from '@/components/shop/whatsapp-icon'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { cart, useCart } from '@/lib/cart'
+import { checkoutDefaults, checkoutSchema, deliveryOptions, type CheckoutValues } from '@/lib/checkout-schema'
+import { buildOrderMessage, whatsappUrl } from '@/lib/whatsapp'
+import { ageLabel, formatPrice } from '@/data/catalog'
+import { site } from '@/config/site'
+import { cn } from '@/lib/utils'
+
+export const Route = createFileRoute('/carrito')({
+  head: () => ({
+    meta: [
+      { title: `Mi pedido · ${site.name}` },
+      { name: 'description', content: 'Revisa tu caja de juguetes y envía tu pedido por WhatsApp.' },
+      { name: 'robots', content: 'noindex' },
+    ],
+  }),
+  component: CartPage,
+})
+
+const CUSTOMER_KEY = 'toy-a-la-orden:customer:v1'
+
+const fieldClass =
+  'h-13 rounded-2xl border-[3px] border-tinta bg-white px-4 text-lg shadow-[0_3px_0_0_#151837] placeholder:text-tinta/40 md:text-lg focus-visible:ring-4 focus-visible:ring-pelota/40 focus-visible:border-tinta aria-invalid:border-rojo aria-invalid:ring-rojo/20'
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null
+  return (
+    <p id={id} role="alert" className="mt-1.5 text-base font-semibold text-rojo">
+      {message}
+    </p>
+  )
+}
+
+function CartPage() {
+  const { items, total, count, hydrated } = useCart()
+  const [sentUrl, setSentUrl] = useState<string | null>(null)
+  const readyTitle = useRef<HTMLHeadingElement>(null)
+  const { lenis } = useSmoothScroll()
+
+  // Lleva la confirmación a la vista y le da el foco (el formulario largo desaparece)
+  useEffect(() => {
+    if (!sentUrl) return
+    const target = readyTitle.current
+    if (!target) return
+    if (lenis) lenis.scrollTo(target, { offset: -160 })
+    else target.scrollIntoView({ block: 'center' })
+    target.focus({ preventScroll: true })
+  }, [sentUrl, lenis])
+
+  const form = useForm<CheckoutValues>({
+    resolver: zodResolver(checkoutSchema),
+    defaultValues: checkoutDefaults,
+    mode: 'onTouched',
+  })
+  const { register, handleSubmit, control, watch, formState, reset } = form
+  const delivery = watch('delivery')
+
+  // Recuerda los datos del cliente para la próxima compra
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(CUSTOMER_KEY) ?? 'null')
+      const parsed = checkoutSchema.safeParse({ ...checkoutDefaults, ...saved, notes: '', giftWrap: false })
+      if (saved && parsed.success) reset(parsed.data)
+      else if (saved) reset({ ...checkoutDefaults, name: String(saved.name ?? '').slice(0, 60) })
+    } catch {
+      /* ignore */
+    }
+  }, [reset])
+
+  const onSubmit = (values: CheckoutValues) => {
+    const url = whatsappUrl(buildOrderMessage(items, total, values))
+    try {
+      const { name, phone, delivery: d, address, neighborhood } = values
+      window.localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name, phone, delivery: d, address, neighborhood }))
+    } catch {
+      /* ignore */
+    }
+    setSentUrl(url)
+    window.open(url, '_blank', 'noopener,noreferrer')
+  }
+
+  if (!hydrated) {
+    return <div className="min-h-screen" aria-busy="true" />
+  }
+
+  return (
+    <>
+      <section className="px-4 pt-32 pb-8 md:px-8 md:pt-40 md:pb-12">
+        <div className="mx-auto flex max-w-7xl items-end justify-between gap-6">
+          <div>
+            <TLink to="/catalogo" className="inline-flex min-h-11 items-center gap-2 text-lg font-semibold text-white hover:underline">
+              <ArrowLeft className="size-5" /> Seguir eligiendo
+            </TLink>
+            <h1 className="title-logo mt-3 text-6xl md:text-8xl">Mi pedido</h1>
+            <p className="mt-3 text-lg text-white/90 md:text-xl">
+              {count === 0 ? 'Tu caja está vacía por ahora.' : `${count} juguete${count === 1 ? '' : 's'} en tu caja`}
+            </p>
+          </div>
+          <img src="/brand/boxy/enamorado.webp" alt="" className="hidden h-44 w-auto animate-bob md:block" />
+        </div>
+      </section>
+
+      <section className="px-4 pt-6 pb-24 md:px-8">
+        {items.length === 0 && !sentUrl ? (
+          <div className="mx-auto flex max-w-lg flex-col items-center gap-4 py-10 text-center" data-testid="empty-cart">
+            <img src="/brand/boxy/sorprendido.webp" alt="" className="h-44 w-auto animate-float" />
+            <h2 className="font-display text-4xl text-amarillo">¡Tu caja está vacía!</h2>
+            <p className="text-xl text-white/85">Explora el catálogo y elige los juguetes que quieras. Boxy te los tiene a la orden.</p>
+            <TLink to="/catalogo" className="btn-toy h-16 px-9 text-xl">
+              Ver catálogo
+            </TLink>
+          </div>
+        ) : sentUrl ? (
+          <div className="sticker-card mx-auto flex max-w-xl flex-col items-center gap-4 p-8 text-center" data-testid="order-ready">
+            <img src="/brand/boxy/celebrando.webp" alt="" className="h-40 w-auto animate-bob" />
+            <h2 ref={readyTitle} tabIndex={-1} className="font-display text-4xl text-morado outline-none">
+              ¡Tu pedido está listo!
+            </h2>
+            <p className="text-lg text-tinta/80">
+              Abrimos WhatsApp con tu pedido. Si no se abrió, toca el botón para enviarlo. Te responderemos a la orden.
+            </p>
+            <a
+              href={sentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-toy h-16 px-8 text-xl"
+              data-variant="whatsapp"
+              data-testid="whatsapp-link"
+            >
+              <WhatsAppIcon className="size-6" /> Enviar por WhatsApp
+            </a>
+            <div className="mt-2 flex flex-wrap justify-center gap-3">
+              <button
+                type="button"
+                className="btn-toy h-12 px-6 text-base"
+                data-variant="blanco"
+                onClick={() => {
+                  cart.clear()
+                  setSentUrl(null)
+                }}
+              >
+                <Check className="size-5" /> Ya lo envié, vaciar mi caja
+              </button>
+              <button type="button" className="h-12 px-4 text-base font-semibold underline-offset-4 hover:underline" onClick={() => setSentUrl(null)}>
+                Editar pedido
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="mx-auto grid max-w-7xl items-start gap-10 lg:grid-cols-[1.25fr_1fr]">
+            {/* Lista */}
+            <div>
+              <ul className="space-y-4" aria-label="Juguetes en tu pedido">
+                {items.map(({ product, qty, lineTotal }) => (
+                  <li key={product.id} className="sticker-card flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap" data-testid="cart-page-line">
+                    <TLink
+                      to="/catalogo/$slug"
+                      params={{ slug: product.slug }}
+                      className="grid size-24 shrink-0 place-items-center rounded-2xl border-[3px] border-tinta p-2"
+                      style={{ backgroundColor: product.bg }}
+                      aria-label={`Ver ${product.name}`}
+                    >
+                      <ProductVisual product={product} />
+                    </TLink>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-display text-xl text-morado">{product.name}</p>
+                      <p className="text-base text-tinta/70">
+                        {formatPrice(product.price)} c/u · {ageLabel(product)}
+                      </p>
+                    </div>
+                    <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
+                      <QtyStepper value={qty} label={product.name} onChange={(n) => cart.setQty(product.id, n)} />
+                      <p className="min-w-28 text-right font-display text-xl">{formatPrice(lineTotal)}</p>
+                      <button
+                        type="button"
+                        onClick={() => cart.remove(product.id)}
+                        className="grid size-10 place-items-center rounded-full text-rojo hover:bg-rojo/10"
+                        aria-label={`Quitar ${product.name} del pedido`}
+                      >
+                        <Trash2 className="size-5" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-6 flex items-center justify-between rounded-[24px] border-[3px] border-tinta bg-amarillo px-6 py-5 shadow-[0_6px_0_0_#151837]">
+                <span className="font-display text-2xl text-tinta">Total</span>
+                <span className="font-display text-4xl text-morado" data-testid="cart-page-total">
+                  {formatPrice(total)}
+                </span>
+              </div>
+              <p className="mt-3 text-base text-white/80">* El valor del domicilio y la disponibilidad se confirman por WhatsApp.</p>
+            </div>
+
+            {/* Formulario */}
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              noValidate
+              className="sticker-card space-y-5 p-6 md:p-8 lg:sticky lg:top-28"
+              aria-labelledby="checkout-title"
+              data-testid="checkout-form"
+            >
+              <div className="flex items-center gap-3">
+                <img src="/brand/boxy/guino.webp" alt="" className="h-16 w-auto" />
+                <h2 id="checkout-title" className="font-display text-3xl text-morado">
+                  Tus datos
+                </h2>
+              </div>
+
+              <div>
+                <Label htmlFor="name" className="mb-2 text-lg font-semibold">
+                  Nombre *
+                </Label>
+                <Input
+                  id="name"
+                  autoComplete="name"
+                  placeholder="¿Cómo te llamas?"
+                  className={fieldClass}
+                  aria-invalid={!!formState.errors.name}
+                  aria-describedby={formState.errors.name ? 'name-error' : undefined}
+                  {...register('name')}
+                />
+                <FieldError id="name-error" message={formState.errors.name?.message} />
+              </div>
+
+              <div>
+                <Label htmlFor="phone" className="mb-2 text-lg font-semibold">
+                  Teléfono <span className="font-normal text-tinta/60">(opcional)</span>
+                </Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="Ej: 300 123 4567"
+                  className={fieldClass}
+                  aria-invalid={!!formState.errors.phone}
+                  aria-describedby={formState.errors.phone ? 'phone-error' : undefined}
+                  {...register('phone')}
+                />
+                <FieldError id="phone-error" message={formState.errors.phone?.message} />
+              </div>
+
+              <fieldset>
+                <legend className="mb-2 text-lg font-semibold">¿Cómo lo recibes? *</legend>
+                <Controller
+                  control={control}
+                  name="delivery"
+                  render={({ field }) => (
+                    <RadioGroup value={field.value} onValueChange={field.onChange} className="grid gap-3 sm:grid-cols-2">
+                      {deliveryOptions.map((o) => (
+                        <Label
+                          key={o.value}
+                          htmlFor={`delivery-${o.value}`}
+                          className={cn(
+                            'flex cursor-pointer items-start gap-3 rounded-2xl border-[3px] border-tinta p-4 transition-[background-color,translate] duration-200 hover:-translate-y-0.5',
+                            field.value === o.value ? 'bg-amarillo shadow-[0_4px_0_0_#151837]' : 'bg-white',
+                          )}
+                        >
+                          <RadioGroupItem id={`delivery-${o.value}`} value={o.value} className="mt-1 size-5 border-[3px] border-tinta" />
+                          <span>
+                            <span className="block text-lg font-semibold">{o.label}</span>
+                            <span className="block text-sm font-normal text-tinta/70">{o.hint}</span>
+                          </span>
+                        </Label>
+                      ))}
+                    </RadioGroup>
+                  )}
+                />
+              </fieldset>
+
+              {delivery === 'domicilio' && (
+                <div className="grid gap-5 animate-in fade-in slide-in-from-top-2 sm:grid-cols-[1.4fr_1fr]">
+                  <div>
+                    <Label htmlFor="address" className="mb-2 text-lg font-semibold">
+                      Dirección *
+                    </Label>
+                    <Input
+                      id="address"
+                      autoComplete="street-address"
+                      placeholder="Ej: Calle 123 # 45-67, apto 801"
+                      className={fieldClass}
+                      aria-invalid={!!formState.errors.address}
+                      aria-describedby={formState.errors.address ? 'address-error' : undefined}
+                      {...register('address')}
+                    />
+                    <FieldError id="address-error" message={formState.errors.address?.message} />
+                  </div>
+                  <div>
+                    <Label htmlFor="neighborhood" className="mb-2 text-lg font-semibold">
+                      Barrio
+                    </Label>
+                    <Input
+                      id="neighborhood"
+                      placeholder="Ej: Chapinero"
+                      className={fieldClass}
+                      aria-invalid={!!formState.errors.neighborhood}
+                      aria-describedby={formState.errors.neighborhood ? 'neighborhood-error' : undefined}
+                      {...register('neighborhood')}
+                    />
+                    <FieldError id="neighborhood-error" message={formState.errors.neighborhood?.message} />
+                  </div>
+                </div>
+              )}
+
+              <label className="flex cursor-pointer items-center gap-3 rounded-2xl border-[3px] border-dashed border-tinta/50 p-4 text-lg font-semibold">
+                <input type="checkbox" className="size-6 accent-morado" {...register('giftWrap')} />
+                🎁 Envolver para regalo
+              </label>
+
+              <div>
+                <Label htmlFor="notes" className="mb-2 text-lg font-semibold">
+                  Notas <span className="font-normal text-tinta/60">(opcional)</span>
+                </Label>
+                <Textarea
+                  id="notes"
+                  rows={3}
+                  placeholder="Ej: es para un cumpleaños, ¿lo pueden entregar el sábado?"
+                  className={cn(fieldClass, 'h-auto min-h-24 py-3')}
+                  aria-invalid={!!formState.errors.notes}
+                  aria-describedby={formState.errors.notes ? 'notes-error' : undefined}
+                  {...register('notes')}
+                />
+                <FieldError id="notes-error" message={formState.errors.notes?.message} />
+              </div>
+
+              <button type="submit" className="btn-toy h-16 w-full text-xl" data-variant="whatsapp" data-testid="send-order">
+                <WhatsAppIcon className="size-6" /> Enviar pedido por WhatsApp
+              </button>
+              <p className="text-center text-sm text-tinta/60">Se abrirá WhatsApp con tu pedido listo para enviar.</p>
+            </form>
+          </div>
+        )}
+      </section>
+    </>
+  )
+}
