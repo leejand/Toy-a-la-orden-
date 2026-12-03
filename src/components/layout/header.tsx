@@ -130,10 +130,11 @@ export function Header() {
         >
           <TLink to="/" className="group flex shrink-0 items-center" aria-label="Toy a la Orden · Inicio">
             <img
-              src="/brand/logo/isotipo_boxy.webp"
+              src="/brand/logo/isotipo_boxy-168.webp"
               alt="Toy a la Orden"
               width={56}
               height={56}
+              fetchPriority="high"
               className="size-14 transition-transform duration-500 ease-[var(--ease-bounce)] group-hover:-translate-y-0.5 group-hover:scale-110"
             />
           </TLink>
@@ -217,7 +218,7 @@ export function Header() {
               </li>
             ))}
           </ul>
-          <img src="/brand/boxy/guino.webp" alt="" className="mx-auto mt-4 h-28 w-auto animate-bob" />
+          <img src="/brand/boxy/guino.webp" alt="" width={286} height={274} loading="lazy" className="mx-auto mt-4 h-28 w-auto animate-bob" />
         </div>
       </div>
     </header>

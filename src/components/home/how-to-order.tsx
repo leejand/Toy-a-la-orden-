@@ -1,6 +1,7 @@
 import { useRef, type CSSProperties } from 'react'
 import { ArrowRight, Gift, Store, Truck } from 'lucide-react'
 import { useScrollFx } from '@/hooks/use-scroll-fx'
+import { useOffscreenPause } from '@/hooks/use-offscreen-pause'
 import { TLink } from '@/components/fx/page-transition'
 import { Burst, Cloud, Confetti, Sparkle, Squiggle, StarSticker } from '@/components/fx/decor'
 import { WhatsAppIcon } from '@/components/shop/whatsapp-icon'
@@ -58,6 +59,7 @@ function StepArrow({ className, flip = false }: { className?: string; flip?: boo
 export function HowToOrder() {
   const ref = useRef<HTMLElement>(null)
   useScrollFx(ref)
+  useOffscreenPause(ref)
   return (
     <section
       ref={ref}
@@ -153,8 +155,11 @@ export function HowToOrder() {
           {/* Dino Tito (de la pandilla) anima a empezar */}
           <img
             data-pop="0.3"
-            src="/brand/pandilla/dino_tito.webp"
+            src="/brand/pandilla/dino_tito-300.webp"
             alt=""
+            width={300}
+            height={313}
+            decoding="async"
             loading="lazy"
             className={cn('pointer-events-none absolute -top-16 right-0 hidden h-36 w-auto -rotate-6 md:block lg:right-10')}
           />

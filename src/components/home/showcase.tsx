@@ -159,8 +159,12 @@ export function Showcase() {
             {/* Osito Miel (de la pandilla) se asoma junto al título */}
             <img
               data-pop="0.45"
-              src="/brand/pandilla/osito_miel.webp"
+              src="/brand/pandilla/osito_miel-300.webp"
               alt=""
+              width={300}
+              height={312}
+              loading="lazy"
+              decoding="async"
               className="pointer-events-none absolute -top-6 right-0 hidden h-28 w-auto rotate-6 md:block lg:-right-36 lg:h-36"
             />
           </div>
