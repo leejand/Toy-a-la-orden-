@@ -50,6 +50,15 @@ export function Hero() {
       gsap.set('[data-hero-tagline]', { y: 30, autoAlpha: 0 })
     }, el)
 
+    // Vaivén de Boxy asomado y tamborileo de los guantes (tweens infinitos): en pausa si el hero no se ve
+    const idle: gsap.core.Tween[] = []
+    let heroVisible = true
+    const io = new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting
+      for (const t of idle) t.paused(!heroVisible)
+    })
+    io.observe(el)
+
     const play = () => {
       if (reduced) {
         ready()
@@ -68,7 +77,7 @@ export function Hero() {
           .to('[data-hero-tagline]', { y: 0, autoAlpha: 1, duration: 0.6, ease: 'power3.out' }, 1)
           .add(ready)
         // Boxy asomado se mece un poco (idle)
-        gsap.to('[data-hero-peek-head]', {
+        const sway = gsap.to('[data-hero-peek-head]', {
           rotate: 2.5,
           yPercent: -1,
           transformOrigin: '50% 48%',
@@ -77,10 +86,12 @@ export function Hero() {
           yoyo: true,
           repeat: -1,
           delay: 1.6,
+          paused: !heroVisible,
         })
+        idle.push(sway)
         // Los guantes tamborilean sobre las letras, uno después del otro (al ritmo del vaivén)
-        ;(['l', 'r'] as const).forEach((k, i) =>
-          gsap.to(`[data-hero-glove=${k}] [data-hero-peek-hands]`, {
+        ;(['l', 'r'] as const).forEach((k, i) => {
+          const drum = gsap.to(`[data-hero-glove=${k}] [data-hero-peek-hands]`, {
             yPercent: 0.45,
             rotate: k === 'l' ? -3 : 3,
             transformOrigin: k === 'l' ? '30.3% 45.4%' : '75.1% 46.3%',
@@ -89,8 +100,10 @@ export function Hero() {
             yoyo: true,
             repeat: -1,
             delay: 1.6 + i * 0.8,
-          }),
-        )
+            paused: !heroVisible,
+          })
+          idle.push(drum)
+        })
       })
     }
     const off = onIntroDone(play)
@@ -114,6 +127,7 @@ export function Hero() {
 
     return () => {
       off()
+      io.disconnect()
       delete el.dataset.boxyReady
       el.removeEventListener('pointermove', onMove)
       gsap.killTweensOf(gsap.utils.toArray('[data-depth]', el))

@@ -4,6 +4,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-r
 import appCss from '@/styles.css?url'
 import { SmoothScroll } from '@/components/fx/smooth-scroll'
 import { introSeenScript, PageTransitionProvider } from '@/components/fx/page-transition'
+import { OffscreenAnimations } from '@/components/fx/offscreen-animations'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { CartSheet } from '@/components/shop/cart-sheet'
@@ -56,6 +57,7 @@ function RootLayout() {
         <Footer />
         <CartSheet />
         <FloatingCart />
+        <OffscreenAnimations />
         {/* Los toasts quedan por encima del botón flotante y de la barra de compra móvil (más el área segura) */}
         <Toaster
           position="bottom-center"

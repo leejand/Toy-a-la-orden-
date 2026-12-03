@@ -104,10 +104,18 @@ export function createHeroClimb(hero: HTMLElement) {
   const fromAngle = { l: releaseAngle('l'), r: releaseAngle('r') }
 
   let last = -1
+  /** Capas propias (will-change) solo mientras se empuja: en reposo no ocupan memoria de GPU */
+  let layered = false
+  const layers = [rig, head, hands, glove.l, glove.r]
   return function set(r: number) {
     r = clamp01(r)
     if (r === last) return
     last = r
+    const active = r > 0 && r < 1
+    if (active !== layered) {
+      layered = active
+      for (const n of layers) if (n) n.style.willChange = active ? 'transform, opacity' : ''
+    }
 
     // A · asomado: se agacha y luego asoma más la cabeza apretando las manos
     const a = span(r, 0, 0.2)

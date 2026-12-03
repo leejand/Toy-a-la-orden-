@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap } from '@/lib/gsap'
-import { prefersReducedMotion } from './smooth-scroll'
+import { prefersReducedMotion, useSmoothScroll } from './smooth-scroll'
 import { BoxyRig, type RigLimbs } from './boxy-rig'
 import { createHeroClimb } from './boxy-climb'
 
@@ -33,11 +33,15 @@ const GESTURE_MS = 1100
 
 /** rest: asomado en el logo · rise: levantándose · handoff: saltando · walk: caminando */
 type Mode = 'rest' | 'rise' | 'handoff' | 'walk'
+type Setter = (v: number) => void
 
 const HEART_SVG =
   '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>'
 
 const smooth = (t: number) => t * t * (3 - 2 * t)
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
+/** Factor de suavizado independiente de los fps (k es el factor por frame a 60 fps) */
+const follow = (k: number, dt: number) => 1 - Math.pow(1 - k, dt * 60)
 
 /**
  * Boxy camina por la parte baja de la pantalla mientras haces scroll:
@@ -50,9 +54,16 @@ const smooth = (t: number) => t * t * (3 - 2 * t)
  *  - al entrar a una sección salta con los brazos arriba
  *  - quieto, adopta la pose de la sección (`data-boxy-pose`) y dice algo (`data-boxy-say`)
  * Se oculta sobre el footer (tiene su propio Boxy) y con movimiento reducido.
+ *
+ * Rendimiento: el ticker no lee el layout en cada frame (getBoundingClientRect/offsetWidth/scrollY después
+ * de escribir estilos obligan al navegador a recalcularlos a mitad de frame). Medidas en caché (resize y
+ * ResizeObserver), scroll desde Lenis, hero/footer/secciones con IntersectionObserver, y solo escribe
+ * estilos cuando algo cambia (quieto o escondido no toca el DOM).
  */
 export function BoxyWalker() {
   const [enabled, setEnabled] = useState(false)
+  const { lenis } = useSmoothScroll()
+  const lenisRef = useRef(lenis)
   const root = useRef<HTMLDivElement>(null)
   const lift = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
@@ -71,23 +82,90 @@ export function BoxyWalker() {
   }, [])
 
   useEffect(() => {
+    lenisRef.current = lenis
+  }, [lenis])
+
+  useEffect(() => {
     if (!enabled) return
     const el = root.current
     const liftEl = lift.current
     const flipEl = flip.current
     const jumpEl = jump.current
-    if (!el || !liftEl || !track.current || !flipEl || !body.current || !jumpEl || !bubble.current) return
+    const bodyEl = body.current
+    if (!el || !liftEl || !track.current || !flipEl || !bodyEl || !jumpEl || !bubble.current) return
 
     const hero = document.querySelector<HTMLElement>('[data-hero]')
     const heroBoxy = document.querySelector<HTMLElement>('[data-hero-boxy]')
     const footer = document.querySelector<HTMLElement>('footer')
     const climb = hero ? createHeroClimb(hero) : null
-    const sections = () => Array.from(document.querySelectorAll<HTMLElement>('[data-boxy-pose]'))
-    let sectionEls = sections()
+    const sectionEls = Array.from(document.querySelectorAll<HTMLElement>('[data-boxy-pose]'))
 
-    const setX = gsap.quickSetter(track.current, 'x', 'px')
-    const setBodyY = gsap.quickSetter(body.current, 'y', 'px')
-    const setBodyR = gsap.quickSetter(body.current, 'rotate', 'deg')
+    // ── Medidas en caché: nada de getBoundingClientRect/offsetWidth/innerWidth/scrollY en cada frame ──
+    let vw = window.innerWidth
+    let vh = window.innerHeight
+    let w = el.offsetWidth
+    let bodyH = bodyEl.offsetHeight || 1
+    /** Scroll nativo como respaldo (sin Lenis); se actualiza en el evento, no se lee en el ticker */
+    let nativeY = window.scrollY
+    const scrollY = () => lenisRef.current?.scroll ?? nativeY
+    /** El hero ya pasó la mitad de la pantalla (su borde de abajo quedó por encima del 50 %) */
+    let heroGone = !hero
+    /** El footer todavía no entra en el 85 % de arriba de la pantalla */
+    let footerAway = true
+    let section: HTMLElement | null = null
+    let sectionChanged = false
+    /** Hay que volver a medir el botón flotante del pedido (abajo a la derecha) */
+    let fabDirty = true
+
+    const onResize = () => {
+      vw = window.innerWidth
+      vh = window.innerHeight
+      fabDirty = true
+    }
+    const onScroll = () => void (nativeY = window.scrollY)
+    const onCartBump = () => void (fabDirty = true)
+    window.addEventListener('resize', onResize)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('toy:cart-bump', onCartBump)
+    const ro = new ResizeObserver(() => {
+      w = el.offsetWidth
+      bodyH = bodyEl.offsetHeight || 1
+    })
+    ro.observe(el)
+    ro.observe(bodyEl)
+
+    const observers: IntersectionObserver[] = []
+    const watch = (targets: Element[], cb: IntersectionObserverCallback, rootMargin: string) => {
+      if (!targets.length) return
+      const io = new IntersectionObserver(cb, { rootMargin })
+      targets.forEach((t) => io.observe(t))
+      observers.push(io)
+    }
+    // Hero "ido": ya no toca la mitad de abajo de la pantalla (= su borde inferior está sobre el 50 %)
+    if (hero) watch([hero], ([e]) => void (heroGone = !e.isIntersecting), '-50% 0px 0px 0px')
+    // Footer "lejos": no entra en el 85 % de arriba
+    if (footer) watch([footer], ([e]) => void (footerAway = !e.isIntersecting), '0px 0px -15% 0px')
+    // Sección actual: la primera que cruza una franja fina al 60 % del alto
+    const inside = new Set<Element>()
+    watch(
+      sectionEls,
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) inside.add(e.target)
+          else inside.delete(e.target)
+        }
+        const next = sectionEls.find((s) => inside.has(s)) ?? null
+        if (next !== section) {
+          section = next
+          sectionChanged = true
+        }
+      },
+      '-59.5% 0px -40% 0px',
+    )
+
+    const setX = gsap.quickSetter(track.current, 'x', 'px') as Setter
+    const setBodyY = gsap.quickSetter(bodyEl, 'y', 'px') as Setter
+    const setBodyR = gsap.quickSetter(bodyEl, 'rotate', 'deg') as Setter
     const setLiftX = gsap.quickSetter(liftEl, 'x', 'px')
     const setLiftY = gsap.quickSetter(liftEl, 'y', 'px')
     const setLiftSX = gsap.quickSetter(liftEl, 'scaleX')
@@ -98,16 +176,24 @@ export function BoxyWalker() {
     }
     const limbSetters = (['larm', 'rarm', 'lleg', 'rleg'] as const).map((k) => {
       const n = limbs.current[k]
-      return n ? gsap.quickSetter(n, 'rotate', 'deg') : () => {}
+      return (n ? gsap.quickSetter(n, 'rotate', 'deg') : () => {}) as Setter
     })
     const [setLArm, setRArm, setLLeg, setRLeg] = limbSetters
+    /** Escribe solo si el valor cambió (cada escritura invalida estilos) */
+    const written = new Map<Setter, number>()
+    const put = (set: Setter, v: number, eps = 0.01) => {
+      const prev = written.get(set)
+      if (prev !== undefined && Math.abs(prev - v) < eps) return
+      written.set(set, v)
+      set(v)
+    }
 
     let shown = false
     let jumping = false
     let mode: Mode = 'walk'
     let pose: Pose = 'principal'
     let x = 12
-    let lastY = window.scrollY
+    let lastY = scrollY()
     let lastNow = performance.now()
     /** 0 = sobre el logo, 1 = abajo caminando */
     let handoff = 1
@@ -121,13 +207,14 @@ export function BoxyWalker() {
     let phase = 0
     let walk = 0 // 0 = quieto, 1 = caminando (suavizado)
     let lastMove = 0
-    let section: HTMLElement | null = null
     let frame = 0
     let bubbleOn = false
-    let rightEdge = window.innerWidth
+    let rightEdge = vw
+    /** Salto desde el logo: sitio del Boxy del hero medido al empezar el salto (luego se corrige con el scroll) */
+    let from: { cx: number; bottom: number; height: number; y: number; to: number } | null = null
     /** Sección para la que ya se mostró el globo en esta parada (undefined = ninguna) */
     let saidFor: HTMLElement | null | undefined
-    const setBubbleX = gsap.quickSetter(bubble.current, 'x', 'px')
+    const setBubbleX = gsap.quickSetter(bubble.current, 'x', 'px') as Setter
 
     gsap.set(el, { yPercent: 140 })
 
@@ -208,8 +295,10 @@ export function BoxyWalker() {
       if (v === shown) return
       shown = v
       gsap.to(el, { yPercent: v ? 0 : 140, duration: v ? 0.7 : 0.45, ease: v ? 'back.out(1.5)' : 'power2.in', overwrite: true })
-      if (v) hop(90)
-      else {
+      if (v) {
+        fabDirty = true
+        hop(90)
+      } else {
         say(undefined)
         saidFor = undefined
       }
@@ -224,6 +313,7 @@ export function BoxyWalker() {
     const enterMode = (next: Mode) => {
       const prev = mode
       mode = next
+      from = null
       gsap.killTweensOf(el)
       if (next === 'walk') {
         resetLift()
@@ -261,9 +351,7 @@ export function BoxyWalker() {
       const now = performance.now()
       const dt = Math.min(0.1, (now - lastNow) / 1000)
       lastNow = now
-      const vw = window.innerWidth
-      const vh = window.innerHeight
-      const y = window.scrollY
+      const y = scrollY()
       const dy = y - lastY
       lastY = y
       const scrolled = Math.abs(dy) > 0.5
@@ -287,40 +375,29 @@ export function BoxyWalker() {
               ? 'handoff'
               : 'walk'
       if (nextMode !== mode) enterMode(nextMode)
-      // Sale del logo empujándose con los brazos
+      // Sale del logo empujándose con los brazos (no escribe nada si no cambió)
       if (heroReady) climb?.(handoff >= RISE_END ? 1 : handoff / RISE_END)
+      // Asomado y quieto en el logo: no hay nada más que hacer en este frame
+      if (mode === 'rest') return
       // Progreso del salto (0 = sobre el logo, 1 = abajo)
-      const j = Math.min(1, Math.max(0, (handoff - RISE_END) / (1 - RISE_END)))
+      const j = clamp01((handoff - RISE_END) / (1 - RISE_END))
       const e = mode === 'handoff' ? smooth(j) : mode === 'walk' ? 1 : 0
 
-      // ¿Dónde estamos? (solo cuando hay scroll o cada ~10 frames)
-      if (scrolled || frame % 10 === 0) {
-        if (mode === 'walk') {
-          const heroGone = heroReady || !hero || hero.getBoundingClientRect().bottom < vh * 0.5
-          const footerAway = !footer || footer.getBoundingClientRect().top > vh * 0.85
-          setShown(heroGone && footerAway)
-        }
-
-        const mid = vh * 0.6
-        if (frame % 60 === 0) sectionEls = sections()
-        const current =
-          sectionEls.find((s) => {
-            const r = s.getBoundingClientRect()
-            return r.top <= mid && r.bottom >= mid
-          }) ?? null
-        if (current !== section) {
-          section = current
-          if (shown && current && mode === 'walk') hop()
-        }
+      // ¿Dónde estamos? (hero, footer y sección llegan por IntersectionObserver)
+      if (mode === 'walk') setShown((heroReady || heroGone) && footerAway)
+      if (sectionChanged) {
+        sectionChanged = false
+        if (shown && section && mode === 'walk') hop()
       }
 
       // Zig-zag de lado a lado ligado al scroll
-      const w = el.offsetWidth
       const margin = vw < 768 ? 8 : 24
-      // No pasar por detrás del botón flotante del carrito/catálogo (abajo a la derecha)
-      if (frame % 30 === 1) {
+      // No pasar por detrás del botón flotante del carrito/catálogo (abajo a la derecha): se mide de vez en cuando
+      if (shown && (fabDirty || frame % 90 === 0)) {
+        fabDirty = false
         const fab = document.querySelector<HTMLElement>('[data-testid=floating-cart],[data-testid=floating-catalog]')
-        rightEdge = fab ? fab.getBoundingClientRect().left - 8 : vw - margin
+        const r = fab?.getBoundingClientRect()
+        rightEdge = r && r.width ? r.left - 8 : vw - margin
       }
       const travel = Math.max(0, Math.min(vw - margin, rightEdge) - w - margin)
       const t = y / (vh * CROSSING)
@@ -328,12 +405,16 @@ export function BoxyWalker() {
       const target = margin + tri * travel
       const dTarget = target - lastTarget
       lastTarget = target
-      x += (target - x) * 0.14
-      setX(x)
+      x += (target - x) * follow(0.14, dt)
+
+      // Mientras se levanta lo anima el Boxy del hero; escondido abajo (sobre el footer) no se escribe nada
+      if (mode === 'rise' || (!shown && !gsap.isTweening(el))) return
+
+      put(setX, x)
       // El globo nunca se sale de la pantalla
       const half = 80
       const center = x + w / 2
-      setBubbleX(Math.max(0, 8 - (center - half)) - Math.max(0, center + half - (vw - 8)))
+      if (bubbleOn) put(setBubbleX, Math.max(0, 8 - (center - half)) - Math.max(0, center + half - (vw - 8)), 0.5)
 
       if (mode === 'walk' && Math.abs(dTarget) > 0.4) {
         const dir = dTarget > 0 ? 1 : -1
@@ -342,35 +423,41 @@ export function BoxyWalker() {
 
       // Salto desde el logo: parte del tamaño y sitio del Boxy del hero y llega a su lugar abajo
       if (mode === 'handoff' && heroBoxy) {
-        const from = heroBoxy.getBoundingClientRect()
-        const to = el.getBoundingClientRect()
-        const bh = body.current?.offsetHeight || 1
-        const s0 = from.height / bh
+        if (!from) {
+          // Se mide una sola vez por salto; luego se corrige con el scroll
+          const r = heroBoxy.getBoundingClientRect()
+          from = { cx: r.left + r.width / 2, bottom: r.bottom, height: r.height, y, to: el.getBoundingClientRect().bottom }
+        }
+        const s0 = from.height / bodyH
         const arc = Math.sin(j * Math.PI) * Math.min(vh * 0.1, 90)
-        liftEl.style.transformOrigin = `${center}px 100%`
-        setLiftX((from.left + from.width / 2 - center) * (1 - e))
-        setLiftY((from.bottom - to.bottom) * (1 - e) - arc)
+        liftEl.style.transformOrigin = `${center.toFixed(1)}px 100%`
+        setLiftX((from.cx - center) * (1 - e))
+        setLiftY((from.bottom - (y - from.y) - from.to) * (1 - e) - arc)
         setLiftS(s0 + (1 - s0) * e)
       }
 
       // Ciclo de pasos: piernas y brazos se mueven en oposición
       if (scrolled) {
         lastMove = now
-        phase += Math.min(Math.abs(dy) / 55, 0.16)
+        phase += Math.min(Math.abs(dy) / 55, 0.16 * dt * 60)
       }
       const moving = now - lastMove < 140
-      walk += ((moving ? 1 : 0) - walk) * 0.15
+      walk += ((moving ? 1 : 0) - walk) * follow(0.15, dt)
+      if (walk < 0.002) walk = 0
       // En el aire patalea y mueve los brazos aunque ya no haya scroll
       if (mode === 'handoff') phase += dt * 3.2
       const amp = mode === 'handoff' ? Math.max(walk * e, Math.sin(j * Math.PI)) : walk * e
-      if (shadow.current) shadow.current.style.opacity = String(e)
+      if (shadow.current) {
+        const o = e.toFixed(2)
+        if (shadow.current.style.opacity !== o) shadow.current.style.opacity = o
+      }
       const s = Math.sin(phase * Math.PI)
-      setBodyY(-Math.abs(s) * 18 * amp)
-      setBodyR(s * 7 * amp)
-      setLLeg(s * 20 * amp)
-      setRLeg(-s * 20 * amp)
-      setLArm(-s * 16 * amp)
-      setRArm(s * 14 * amp)
+      put(setBodyY, -Math.abs(s) * 18 * amp)
+      put(setBodyR, s * 7 * amp)
+      put(setLLeg, s * 20 * amp)
+      put(setRLeg, -s * 20 * amp)
+      put(setLArm, -s * 16 * amp)
+      put(setRArm, s * 14 * amp)
 
       if (!jumping && mode === 'walk') {
         if (moving) {
@@ -405,6 +492,11 @@ export function BoxyWalker() {
     gsap.ticker.add(tick)
     return () => {
       gsap.ticker.remove(tick)
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('toy:cart-bump', onCartBump)
+      ro.disconnect()
+      observers.forEach((io) => io.disconnect())
       gsap.killTweensOf([el, jumpEl, flipEl, bubble.current])
       if (heroBoxy) heroBoxy.style.visibility = ''
       climb?.(0)

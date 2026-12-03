@@ -25,21 +25,65 @@ export function Rail({ children, speed = 1.2, reverse = false, className, scroll
 
   useEffect(() => {
     const el = track.current
-    if (!el || prefersReducedMotion()) return
+    const box = el?.parentElement
+    if (!el || !box || prefersReducedMotion()) return
     const group = el.firstElementChild as HTMLElement | null
     if (!group) return
     let width = group.getBoundingClientRect().width
+    let boxW = box.clientWidth
     let x = 0
     let dir = 1
     let current = speed
-    const ro = new ResizeObserver(() => {
+
+    // Separadores que giran con CSS (estrellas/coronas): son decenas por marquesina y cada animación CSS
+    // es una capa compuesta más y obliga a recalcular su estilo en cada frame. Solo giran los que están a
+    // la vista: a los demás se les quita la animación (animation-name: none; al volver empieza de nuevo,
+    // fuera de la vista). Pausarla no basta: una animación en pausa sigue ocupando su capa.
+    const targets =
+      typeof el.getAnimations === 'function'
+        ? Array.from(
+            new Set(
+              el
+                .getAnimations({ subtree: true })
+                .filter((a) => a.effect?.getTiming().iterations === Infinity)
+                .map((a) => (a.effect as KeyframeEffect | null)?.target)
+                .filter((t): t is HTMLElement => t instanceof HTMLElement),
+            ),
+          )
+        : []
+    type Spinner = { node: HTMLElement; left: number; right: number; on: boolean }
+    const spinners: Spinner[] = targets.map((node) => ({ node, left: 0, right: 0, on: true }))
+    const measure = () => {
       width = group.getBoundingClientRect().width
-    })
+      boxW = box.clientWidth
+      // Posición de cada separador dentro de la pista (el translate de la pista se resta solo)
+      const origin = el.getBoundingClientRect().left
+      for (const s of spinners) {
+        const r = s.node.getBoundingClientRect()
+        s.left = r.left - origin
+        s.right = r.right - origin
+      }
+    }
+    measure()
+    const setSpin = (s: Spinner, on: boolean) => {
+      if (s.on === on) return
+      s.on = on
+      s.node.style.animationName = on ? '' : 'none'
+    }
+    /** Margen para que el giro ya esté en marcha al entrar (las marquesinas del footer van inclinadas) */
+    const SPIN_MARGIN = 120
+    const updateSpinners = () => {
+      for (const s of spinners) setSpin(s, s.right + x > -SPIN_MARGIN && s.left + x < boxW + SPIN_MARGIN)
+    }
+
+    const ro = new ResizeObserver(measure)
     ro.observe(group)
-    // Pausa la marquesina cuando no está en pantalla
+    ro.observe(box)
+    // Pausa la marquesina (y todos sus separadores) cuando no está en pantalla
     let visible = true
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
+      if (!visible) for (const s of spinners) setSpin(s, false)
     })
     io.observe(el)
     const setX = gsap.quickSetter(el, 'x', 'px')
@@ -56,12 +100,14 @@ export function Rail({ children, speed = 1.2, reverse = false, className, scroll
         if (x > 0) x -= width
       }
       setX(x)
+      updateSpinners()
     }
     gsap.ticker.add(tick)
     return () => {
       gsap.ticker.remove(tick)
       ro.disconnect()
       io.disconnect()
+      for (const s of spinners) setSpin(s, true)
     }
   }, [speed, reverse, scrollInfluence, velocity])
 
