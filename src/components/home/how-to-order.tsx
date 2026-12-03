@@ -33,7 +33,7 @@ export function HowToOrder() {
     <section ref={ref} id="como-pedir" data-boxy-pose="celebrando" data-boxy-say="¡Así de fácil!" aria-labelledby="como-pedir-title" className="relative px-4 py-24 md:px-8 md:py-32">
       <div className="mx-auto max-w-6xl">
         <div className="mb-14 flex flex-col gap-3 md:mb-20">
-          <p data-reveal className="text-sm font-bold tracking-[0.3em] text-amarillo uppercase">
+          <p data-reveal className="inline-block rounded-full bg-amarillo px-3 py-1 text-sm font-bold tracking-[0.2em] text-tinta uppercase">
             Así de fácil
           </p>
           <h2 id="como-pedir-title" data-reveal="0.05" className="font-display text-5xl leading-none text-white md:text-7xl">
@@ -49,7 +49,7 @@ export function HowToOrder() {
                 <img src={s.img} alt="" loading="lazy" className="h-24 w-auto animate-bob md:h-28" style={{ animationDelay: `${i * -0.5}s` }} />
               </div>
               <h3 className="mt-6 font-display text-2xl text-white">{s.title}</h3>
-              <p className="mt-2 text-lg text-white/85">{s.text}</p>
+              <p className="mt-2 text-lg text-white">{s.text}</p>
             </li>
           ))}
         </ol>

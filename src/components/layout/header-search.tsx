@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { ArrowRight, Search } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
@@ -27,9 +27,12 @@ export function HeaderSearch() {
     return { results: all.slice(0, MAX_RESULTS), total: all.length }
   }, [query])
 
+  // Tras buscar con Enter el foco va a los resultados (no al botón de la lupa ni al body)
+  const submitted = useRef(false)
   const submit = () => {
     const q = query.trim()
     if (!q) return
+    submitted.current = true
     setOpen(false)
     void navigate({ to: '/catalogo', search: { q } })
   }
@@ -52,6 +55,14 @@ export function HeaderSearch() {
           side="top"
           data-lenis-prevent
           data-testid="search-sheet"
+          onCloseAutoFocus={(e) => {
+            if (!submitted.current) return
+            submitted.current = false
+            e.preventDefault()
+            requestAnimationFrame(() =>
+              (document.querySelector<HTMLElement>('[data-testid=catalog-search]') ?? document.getElementById('contenido'))?.focus({ preventScroll: true }),
+            )
+          }}
           className="surface-light max-h-[85svh] gap-0 overflow-y-auto border-b-[3px] border-tinta bg-crema p-0 text-tinta [&>button]:top-[max(1rem,env(safe-area-inset-top))] [&>button]:right-[max(1rem,env(safe-area-inset-right))] [&>button]:grid [&>button]:size-11 [&>button]:place-items-center [&>button]:rounded-full [&>button]:border-[3px] [&>button]:border-tinta [&>button]:bg-white [&>button]:opacity-100"
         >
           <div className="mx-auto w-full max-w-3xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-6 md:px-6">

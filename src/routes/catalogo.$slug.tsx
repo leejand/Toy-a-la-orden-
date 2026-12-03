@@ -3,7 +3,7 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 import { ChevronRight, Gift, Share2, Store, Truck } from 'lucide-react'
 import { gsap } from '@/lib/gsap'
 import { TLink, onIntroDone } from '@/components/fx/page-transition'
-import { prefersReducedMotion } from '@/components/fx/smooth-scroll'
+import { prefersReducedMotion, useSmoothScroll } from '@/components/fx/smooth-scroll'
 import { StarSticker } from '@/components/fx/decor'
 import { GALLERY_SIZES, ProductGallery } from '@/components/shop/product-gallery'
 import { ProductBadge } from '@/components/shop/product-badge'
@@ -25,7 +25,7 @@ import {
   products,
   type Product,
 } from '@/data/catalog'
-import { itemLabel } from '@/lib/cart'
+import { cart, itemLabel, useQtyInCart } from '@/lib/cart'
 import { cn } from '@/lib/utils'
 import { buildProductQuestion, whatsappUrl } from '@/lib/whatsapp'
 import { absoluteUrl, site } from '@/config/site'
@@ -81,6 +81,8 @@ function ProductDetail({ product }: { product: Product }) {
   const page = useRef<HTMLDivElement>(null)
   const buyBox = useRef<HTMLDivElement>(null)
   const picker = useRef<HTMLDivElement>(null)
+  const { lenis } = useSmoothScroll()
+  const inCart = useQtyInCart(product.id)
   useScrollFx(page, [product.id])
 
   useEffect(() => {
@@ -106,7 +108,10 @@ function ProductDetail({ product }: { product: Product }) {
   const add = (units = qty) => {
     if (product.variants && !variant) {
       setVariantError(true)
-      picker.current?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+      // Con Lenis activo el scrollIntoView suave nativo se corta: hay que pedírselo a Lenis
+      const target = picker.current
+      if (target && lenis) lenis.scrollTo(target, { offset: -(window.innerHeight / 2) + 60, force: true })
+      else target?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
       picker.current?.querySelector<HTMLElement>('[role=radio]')?.focus({ preventScroll: true })
       return
     }
@@ -215,7 +220,7 @@ function ProductDetail({ product }: { product: Product }) {
                   {formatPrice(product.price)}
                 </p>
                 {product.priceNote && <p className="pb-1 text-xl font-semibold text-white">{product.priceNote}</p>}
-                {product.oldPrice && <p className="pb-1 text-xl text-white/80 line-through">{formatPrice(product.oldPrice)}</p>}
+                {product.oldPrice && <p className="pb-1 text-xl text-white line-through">{formatPrice(product.oldPrice)}</p>}
               </div>
 
               <p className="mt-4 text-lg leading-relaxed text-white md:mt-6 md:text-xl">{product.description}</p>
@@ -256,6 +261,15 @@ function ProductDetail({ product }: { product: Product }) {
                   ¡Lo quiero!
                 </button>
               </div>
+              {/* Siguiente paso claro después de agregar */}
+              {inCart > 0 && (
+                <p className="mt-3 flex flex-wrap items-center gap-x-2 text-base font-semibold text-white animate-in fade-in slide-in-from-top-1" data-testid="pdp-in-cart">
+                  <span aria-hidden>✓</span> Ya tienes {inCart} en tu caja ·
+                  <button type="button" onClick={() => cart.open()} className="min-h-11 underline underline-offset-4 hover:text-amarillo">
+                    Ver mi pedido
+                  </button>
+                </p>
+              )}
               <div className="mt-3 flex flex-wrap gap-3 md:mt-4">
                 <a
                   href={questionUrl}

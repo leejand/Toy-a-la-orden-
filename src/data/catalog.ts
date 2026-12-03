@@ -154,7 +154,11 @@ export const normalize = (s: string) =>
     .replace(/[̀-ͯ]/g, '')
 
 /** Palabras que no ayudan a encontrar un juguete */
-const STOP_WORDS = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'para', 'con', 'y', 'o', 'a', 'juguete', 'juguetes', 'regalo', 'regalos'])
+const STOP_WORDS = new Set([
+  'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'para', 'con', 'y', 'o', 'a', 'juguete', 'juguetes', 'regalo', 'regalos',
+  // Todo el catálogo es para niños: no filtran
+  'nino', 'ninos', 'nene', 'nenes', 'infantil', 'infantiles',
+])
 
 /** Cómo lo dicen los clientes → cómo aparece en el catálogo */
 const SYNONYMS: Record<string, string[]> = {
@@ -182,17 +186,42 @@ const SYNONYMS: Record<string, string[]> = {
   walkie: ['walkie'],
   dron: ['dron'],
   drone: ['dron'],
+  hotwheels: ['hot wheels'],
+  luz: ['luz', 'luces'],
+  oso: ['oso', 'osito', 'peluche'],
+  peluche: ['peluche', 'peluches'],
 }
 
+/** Texto buscable del producto: palabras normalizadas separadas por un espacio (con espacio al inicio y al final) */
 const haystacks = new WeakMap<Product, string>()
 function haystack(p: Product) {
   let h = haystacks.get(p)
   if (!h) {
     const cat = getCategory(p.category)
-    h = normalize([p.name, p.description, ...p.highlights, cat?.name ?? '', ...(p.keywords ?? []), ...(p.variants?.options ?? [])].join(' '))
+    const text = normalize([p.name, p.description, ...p.highlights, cat?.name ?? '', ...(p.keywords ?? []), ...(p.variants?.options ?? [])].join(' '))
+    h = ` ${text.split(/[^a-z0-9ñ]+/).filter(Boolean).join(' ')} `
     haystacks.set(p, h)
   }
   return h
+}
+
+/** ¿Alguna palabra del texto empieza por `o`? (por prefijo: "osito" no encuentra "depósito", "moto" no encuentra "remoto") */
+const hasWord = (h: string, o: string) => h.includes(` ${o}`)
+
+/** Formas que se buscan para cada palabra: ella y sus sinónimos; el singular solo si así no aparece nada en el catálogo */
+const tokenCache = new Map<string, string[]>()
+function tokenOptions(t: string) {
+  let options = tokenCache.get(t)
+  if (!options) {
+    options = [t, ...(SYNONYMS[t] ?? [])]
+    const found = products.some((p) => options!.some((o) => hasWord(haystack(p), o)))
+    if (!found) {
+      const singular = [t.length > 4 && t.endsWith('es') ? t.slice(0, -2) : '', t.length > 3 && t.endsWith('s') ? t.slice(0, -1) : ''].filter(Boolean)
+      for (const w of singular) options.push(w, ...(SYNONYMS[w] ?? []))
+    }
+    tokenCache.set(t, options)
+  }
+  return options
 }
 
 /** Busca por palabras: todas deben aparecer (con sinónimos y plurales). Sin tildes ni mayúsculas. */
@@ -200,14 +229,10 @@ export function matchesQuery(p: Product, query: string) {
   const tokens = normalize(query)
     .split(/[^a-z0-9ñ]+/)
     .filter((t) => t && !STOP_WORDS.has(t))
-  if (tokens.length === 0) return normalize(query).trim() === '' || haystack(p).includes(normalize(query).trim())
+  // Solo palabras vacías ("de", "juguetes para niños"): no filtra
+  if (tokens.length === 0) return true
   const h = haystack(p)
-  return tokens.every((t) => {
-    const options = [t, ...(SYNONYMS[t] ?? [])]
-    if (t.length > 3 && t.endsWith('s')) options.push(t.slice(0, -1))
-    if (t.length > 4 && t.endsWith('es')) options.push(t.slice(0, -2))
-    return options.some((o) => h.includes(o))
-  })
+  return tokens.every((t) => tokenOptions(t).some((o) => hasWord(h, o)))
 }
 
 /* ── Precio ───────────────────────────────────────────────────────── */

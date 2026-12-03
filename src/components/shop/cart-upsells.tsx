@@ -11,14 +11,14 @@ import { cn } from '@/lib/utils'
  * "¿Le sumamos algo?": juguetes sugeridos según lo que hay en la caja, con un botón para
  * sumarlos sin salir del pedido. `compact` es la versión del cajón (fila deslizable de 3).
  */
-export function CartUpsells({ cartProducts, compact = false }: { cartProducts: Product[]; compact?: boolean }) {
+export function CartUpsells({ cartProducts, compact = false, className }: { cartProducts: Product[]; compact?: boolean; className?: string }) {
   const picks = getUpsells(cartProducts, compact ? 3 : 4)
   if (picks.length === 0) return null
 
   return (
     // @container: la grilla se decide por el ancho real de la columna (en /carrito a 1024px la lista ocupa
     // ~510px y 4 columnas no caben; a 768px ocupa todo el ancho y sí)
-    <section aria-labelledby={compact ? 'upsell-title-sheet' : 'upsell-title'} data-testid="upsells" className={cn('@container', compact ? 'mt-5' : 'mt-10')}>
+    <section aria-labelledby={compact ? 'upsell-title-sheet' : 'upsell-title'} data-testid="upsells" className={cn('@container', compact ? 'mt-5' : 'mt-10', className)}>
       <div className="flex items-center gap-3">
         <img src="/brand/boxy/guino.webp" alt="" className={cn('w-auto shrink-0', compact ? 'h-12' : 'h-16 md:h-20')} />
         <div>
@@ -28,7 +28,7 @@ export function CartUpsells({ cartProducts, compact = false }: { cartProducts: P
           >
             ¿Le sumamos algo?
           </h2>
-          <p className={cn(compact ? 'text-sm text-tinta/75' : 'text-base text-white/85 md:text-lg')}>
+          <p className={cn(compact ? 'text-sm text-tinta/75' : 'text-base text-white md:text-lg')}>
             Boxy los eligió para completar tu caja.
           </p>
         </div>

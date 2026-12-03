@@ -47,7 +47,7 @@ export function CartSheet() {
             <img src="/brand/boxy/celebrando.webp" alt="" className="-mb-4 h-16 w-auto shrink-0 animate-bob sm:h-20 short-land:h-14" />
             <div className="min-w-0">
               <SheetTitle className="title-logo-sm text-[clamp(1.6rem,8.5vw,1.875rem)] whitespace-nowrap text-amarillo">Tu pedido</SheetTitle>
-              <SheetDescription className="text-sm font-medium text-white/90 sm:text-base">
+              <SheetDescription className="text-sm font-medium text-white sm:text-base">
                 {count === 0 ? 'Tu caja de juguetes está vacía' : `${count} juguete${count === 1 ? '' : 's'} en tu caja`}
               </SheetDescription>
             </div>
@@ -122,19 +122,16 @@ export function CartSheet() {
               >
                 Finalizar pedido
               </TLink>
+              {/* Una sola acción principal; el pedido rápido (sin datos de entrega) queda como enlace secundario */}
               <a
                 href={whatsappUrl(buildOrderMessage(items, total))}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-toy h-12 w-full text-base"
-                data-variant="whatsapp"
+                className="mx-auto flex min-h-11 w-fit items-center gap-2 rounded-full px-3 text-base font-semibold text-tinta underline underline-offset-4 hover:bg-tinta/5"
+                aria-label="Pedir rápido por WhatsApp (los datos de entrega los acordamos por chat)"
               >
-                <WhatsAppIcon className="size-5" />
-                Pedir rápido por WhatsApp
+                <WhatsAppIcon className="size-5 text-[#1FAF38]" />o pídelo rápido por WhatsApp
               </a>
-              <p className="text-center text-xs text-tinta/75 [@media(orientation:portrait)_and_(max-height:700px)]:hidden">
-                El pedido rápido va sin datos de entrega: los acordamos por chat.
-              </p>
             </div>
           </>
         )}

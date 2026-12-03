@@ -31,7 +31,9 @@ export function buildOrderMessage(items: CartItem[], total: number, customer?: C
     if (customer.notes) lines.push(`📝 Notas: ${customer.notes}`)
   }
   lines.push('')
-  lines.push('¿Me confirman disponibilidad y el valor del envío? ¡Gracias!')
+  lines.push(
+    customer?.delivery === 'recoger' ? '¿Me confirman disponibilidad y cuándo puedo pasar por él? ¡Gracias!' : '¿Me confirman disponibilidad y el valor del envío? ¡Gracias!',
+  )
   return lines.join('\n')
 }
 

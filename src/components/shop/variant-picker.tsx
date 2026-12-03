@@ -75,7 +75,7 @@ export function VariantPicker({
         })}
       </div>
       {error && (
-        <p id={`${id}-error`} role="alert" className="mt-2 flex items-center gap-2 font-semibold text-amarillo">
+        <p id={`${id}-error`} role="alert" className="mt-2 flex w-fit items-center gap-2 rounded-xl bg-amarillo px-3 py-1.5 font-semibold text-tinta">
           <CircleAlert className="size-5 shrink-0" aria-hidden /> Elige {label.toLowerCase() === 'figura' ? 'una figura' : `un ${label.toLowerCase()}`} para agregarlo a tu pedido.
         </p>
       )}

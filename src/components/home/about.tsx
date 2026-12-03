@@ -60,12 +60,12 @@ function BoxyShow() {
         />
       </div>
       <div className="mt-2 flex items-center justify-between gap-4">
-        <span className="text-sm font-bold tracking-[0.2em] text-white/80 tabular-nums">
+        <span className="text-sm font-bold tracking-[0.2em] text-white tabular-nums">
           {i + 1}/{boxyPoses.length}
         </span>
         <p className="flex-1 text-center" aria-live="polite">
           <span className="block font-display text-2xl text-amarillo">{pose.name}</span>
-          <span className="block text-base text-white/85">{pose.mood}</span>
+          <span className="block text-base text-white">{pose.mood}</span>
         </p>
         <button
           type="button"
@@ -90,17 +90,17 @@ export function About() {
         <BoxyShow />
 
         <div>
-          <p data-reveal className="text-sm font-bold tracking-[0.3em] text-amarillo uppercase">
+          <p data-reveal className="inline-block rounded-full bg-amarillo px-3 py-1 text-sm font-bold tracking-[0.2em] text-tinta uppercase">
             ¿Quiénes somos?
           </p>
           <h2 id="about-title" data-reveal="0.05" className="mt-4 font-display text-[clamp(2.5rem,12vw,3rem)] leading-[1.02] text-white md:text-6xl">
             La diversión, a tu servicio
           </h2>
-          <p data-reveal="0.1" className="mt-6 text-xl leading-relaxed text-white/90">
+          <p data-reveal="0.1" className="mt-6 text-xl leading-relaxed text-white">
             Toy a la Orden es una juguetería que pone la diversión al servicio de cada familia: juguetes para todas las
             edades, atención cercana y la alegría de encontrar el regalo perfecto.
           </p>
-          <p data-reveal="0.15" className="mt-4 text-lg leading-relaxed text-white/80">
+          <p data-reveal="0.15" className="mt-4 text-lg leading-relaxed text-white">
             <strong className="text-amarillo">"Toy"</strong> es juguete en inglés y suena a <em>"estoy"</em>. Y{' '}
             <strong className="text-amarillo">"a la orden"</strong> es como decimos en Colombia que estamos listos para
             atenderte, siempre con una sonrisa.
@@ -118,7 +118,7 @@ export function About() {
           <li key={p.title} data-reveal={i * 0.08} className="min-w-0 border-t-2 border-white/25 pt-5">
             {/* Fluido: "Imaginativa" a 24px no cabía en media columna de 320px y ensanchaba toda la página */}
             <p className="font-display text-[clamp(1.1rem,5.6vw,1.5rem)] text-amarillo">{p.title}</p>
-            <p className="mt-2 text-base leading-snug text-white/85">{p.text}</p>
+            <p className="mt-2 text-base leading-snug text-white">{p.text}</p>
           </li>
         ))}
       </ul>

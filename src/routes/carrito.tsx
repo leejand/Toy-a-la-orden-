@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -47,19 +47,28 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 
 function CartPage() {
   const { items, total, count, hydrated } = useCart()
-  const [sentUrl, setSentUrl] = useState<string | null>(null)
+  // Datos con los que se envió el pedido: el enlace se arma con la caja actual (si luego suma algo, el enlace se actualiza)
+  const [sent, setSent] = useState<CheckoutValues | null>(null)
+  const sentUrl = useMemo(() => (sent && items.length > 0 ? whatsappUrl(buildOrderMessage(items, total, sent)) : null), [sent, items, total])
+  const showReady = sentUrl !== null
   const readyTitle = useRef<HTMLHeadingElement>(null)
   const { lenis } = useSmoothScroll()
 
-  // Lleva la confirmación a la vista y le da el foco (el formulario largo desaparece)
+  // Lleva la confirmación a la vista y le da el foco (el formulario largo desaparece y la página se acorta:
+  // Lenis debe recalcular su alto antes de desplazarse, si no se queda con el límite viejo)
   useEffect(() => {
-    if (!sentUrl) return
-    const target = readyTitle.current
-    if (!target) return
-    if (lenis) lenis.scrollTo(target, { offset: -160 })
-    else target.scrollIntoView({ block: 'center' })
-    target.focus({ preventScroll: true })
-  }, [sentUrl, lenis])
+    if (!showReady) return
+    const frame = requestAnimationFrame(() => {
+      const target = readyTitle.current
+      if (!target) return
+      if (lenis) {
+        lenis.resize()
+        lenis.scrollTo(target, { offset: -160, force: true })
+      } else target.scrollIntoView({ block: 'center' })
+      target.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [showReady, lenis])
 
   const form = useForm<CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
@@ -89,7 +98,7 @@ function CartPage() {
     } catch {
       /* ignore */
     }
-    setSentUrl(url)
+    setSent(values)
     window.open(url, '_blank', 'noopener,noreferrer')
   }
 
@@ -106,7 +115,7 @@ function CartPage() {
               <ArrowLeft className="size-5" /> Seguir eligiendo
             </TLink>
             <h1 className="title-logo mt-3 text-[clamp(3rem,15vw,3.75rem)] md:text-8xl">Mi pedido</h1>
-            <p className="mt-3 text-lg text-white/90 md:text-xl">
+            <p className="mt-3 text-lg text-white md:text-xl">
               {count === 0 ? 'Tu caja está vacía por ahora.' : `${count} juguete${count === 1 ? '' : 's'} en tu caja`}
             </p>
           </div>
@@ -119,7 +128,7 @@ function CartPage() {
           <div className="mx-auto flex max-w-lg flex-col items-center gap-4 py-10 text-center" data-testid="empty-cart">
             <img src="/brand/boxy/sorprendido.webp" alt="" className="h-44 w-auto animate-float" />
             <h2 className="font-display text-4xl text-amarillo">¡Tu caja está vacía!</h2>
-            <p className="text-xl text-white/85">Explora el catálogo y elige los juguetes que quieras. Boxy te los tiene a la orden.</p>
+            <p className="text-xl text-white">Explora el catálogo y elige los juguetes que quieras. Boxy te los tiene a la orden.</p>
             <TLink to="/catalogo" className="btn-toy h-16 px-9 text-xl">
               Ver catálogo
             </TLink>
@@ -150,19 +159,20 @@ function CartPage() {
                 data-variant="blanco"
                 onClick={() => {
                   cart.clear()
-                  setSentUrl(null)
+                  setSent(null)
                 }}
               >
                 <Check className="size-5" /> Ya lo envié, vaciar mi caja
               </button>
-              <button type="button" className="h-12 px-4 text-base font-semibold underline-offset-4 hover:underline" onClick={() => setSentUrl(null)}>
+              <button type="button" className="h-12 px-4 text-base font-semibold underline-offset-4 hover:underline" onClick={() => setSent(null)}>
                 Editar pedido
               </button>
             </div>
           </div>
         ) : (
           // minmax(0, …): sin él la columna de la lista crecía con su contenido y aplastaba el formulario a 1024px
-          <div className="mx-auto grid max-w-7xl items-start gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+          <div className="mx-auto grid max-w-7xl items-start gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+            {/* En móvil: lista → formulario → sugerencias (el botón de enviar queda más cerca); en escritorio las sugerencias van bajo la lista */}
             {/* Lista */}
             <div className="min-w-0">
               {/* @container: cada línea se acomoda según el ancho de la lista, no del viewport.
@@ -214,9 +224,7 @@ function CartPage() {
                   {formatPrice(total)}
                 </span>
               </div>
-              <p className="mt-3 text-base text-white/80">* El valor del domicilio y la disponibilidad se confirman por WhatsApp.</p>
-
-              <CartUpsells cartProducts={items.map((i) => i.product)} />
+              <p className="mt-3 text-base text-white">* El valor del domicilio y la disponibilidad se confirman por WhatsApp.</p>
             </div>
 
             {/* Formulario */}
@@ -225,7 +233,7 @@ function CartPage() {
               noValidate
               // @container: los radios y la dirección van en 2 columnas solo si el formulario es ancho.
               // Sticky solo en pantallas altas: con ~1000px de formulario, en 1440×900 o 1024×768 el botón de enviar quedaba fuera de la pantalla.
-              className="@container sticker-card min-w-0 space-y-5 p-5 sm:p-6 md:p-8 [@media(min-width:1024px)_and_(min-height:1100px)]:sticky [@media(min-width:1024px)_and_(min-height:1100px)]:top-24"
+              className="@container sticker-card min-w-0 space-y-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 p-5 sm:p-6 md:p-8 [@media(min-width:1024px)_and_(min-height:1100px)]:sticky [@media(min-width:1024px)_and_(min-height:1100px)]:top-24"
               aria-labelledby="checkout-title"
               data-testid="checkout-form"
             >
@@ -247,6 +255,7 @@ function CartPage() {
                   className={fieldClass}
                   aria-invalid={!!formState.errors.name}
                   aria-describedby={formState.errors.name ? 'name-error' : undefined}
+                  maxLength={60}
                   {...register('name')}
                 />
                 <FieldError id="name-error" message={formState.errors.name?.message} />
@@ -265,6 +274,7 @@ function CartPage() {
                   className={fieldClass}
                   aria-invalid={!!formState.errors.phone}
                   aria-describedby={formState.errors.phone ? 'phone-error' : undefined}
+                  maxLength={20}
                   {...register('phone')}
                 />
                 <FieldError id="phone-error" message={formState.errors.phone?.message} />
@@ -311,6 +321,7 @@ function CartPage() {
                       className={fieldClass}
                       aria-invalid={!!formState.errors.address}
                       aria-describedby={formState.errors.address ? 'address-error' : undefined}
+                      maxLength={120}
                       {...register('address')}
                     />
                     <FieldError id="address-error" message={formState.errors.address?.message} />
@@ -325,6 +336,7 @@ function CartPage() {
                       className={fieldClass}
                       aria-invalid={!!formState.errors.neighborhood}
                       aria-describedby={formState.errors.neighborhood ? 'neighborhood-error' : undefined}
+                      maxLength={60}
                       {...register('neighborhood')}
                     />
                     <FieldError id="neighborhood-error" message={formState.errors.neighborhood?.message} />
@@ -348,6 +360,7 @@ function CartPage() {
                   className={cn(fieldClass, 'h-auto min-h-24 py-3')}
                   aria-invalid={!!formState.errors.notes}
                   aria-describedby={formState.errors.notes ? 'notes-error' : undefined}
+                  maxLength={300}
                   {...register('notes')}
                 />
                 <FieldError id="notes-error" message={formState.errors.notes?.message} />
@@ -358,6 +371,8 @@ function CartPage() {
               </button>
               <p className="text-center text-sm text-tinta/75">Se abrirá WhatsApp con tu pedido listo para enviar.</p>
             </form>
+
+            <CartUpsells cartProducts={items.map((i) => i.product)} className="mt-0 min-w-0 lg:col-start-1 lg:row-start-2" />
           </div>
         )}
       </section>

@@ -80,7 +80,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="mb-4 text-sm font-bold tracking-[0.3em] text-amarillo uppercase">Visítanos</h2>
+            <h2 className="mb-4 inline-block rounded-full bg-amarillo px-3 py-1 text-sm font-bold tracking-[0.2em] text-tinta uppercase">Visítanos</h2>
             <ul className="space-y-3 text-lg">
               <li className="flex gap-3">
                 <MapPin className="mt-1 size-5 shrink-0 text-amarillo" aria-hidden />
@@ -98,7 +98,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="mb-4 text-sm font-bold tracking-[0.3em] text-amarillo uppercase">Escríbenos</h2>
+            <h2 className="mb-4 inline-block rounded-full bg-amarillo px-3 py-1 text-sm font-bold tracking-[0.2em] text-tinta uppercase">Escríbenos</h2>
             <div className="flex flex-col items-start gap-3">
               <a href={whatsappUrl(greetingMessage)} target="_blank" rel="noopener noreferrer" className="btn-line text-sm">
                 <WhatsAppIcon className="size-5" />
@@ -135,7 +135,7 @@ export function Footer() {
           <div className="rule" />
         </div>
         <div>
-          <p className="mx-auto max-w-7xl px-4 py-5 text-sm text-white/75 md:px-6" suppressHydrationWarning>
+          <p className="mx-auto max-w-7xl px-4 py-5 text-sm text-white md:px-6" suppressHydrationWarning>
             © {new Date().getFullYear()} {site.name} · Juguetería en {site.city}. Hecho con mucha alegría.
           </p>
         </div>

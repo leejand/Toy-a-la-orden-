@@ -146,7 +146,7 @@ function Catalog() {
       >
         <div className="relative mx-auto flex max-w-7xl items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-semibold tracking-[0.3em] text-amarillo uppercase md:text-sm">Todos nuestros juguetes</p>
+            <p className="inline-block rounded-full bg-amarillo px-3 py-1 text-xs md:text-sm font-bold tracking-[0.2em] text-tinta uppercase">Todos nuestros juguetes</p>
             {/* En celular horizontal el título a 9rem ocupaba toda la primera pantalla */}
             <h1
               id="catalog-title"
@@ -225,6 +225,9 @@ function Catalog() {
                 maxLength={60}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                // El filtro es en vivo: Enter solo cierra el teclado en el celular
+                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                enterKeyHint="search"
                 placeholder="Busca: patineta, cocina, dron…"
                 className="h-13 w-full appearance-none rounded-full border-[3px] border-tinta bg-white pr-12 pl-12 text-lg text-tinta shadow-[0_4px_0_0_#151837] outline-none placeholder:text-tinta/55 focus-visible:ring-4 focus-visible:ring-amarillo/60 md:h-14 [&::-webkit-search-cancel-button]:appearance-none"
                 data-testid="catalog-search"

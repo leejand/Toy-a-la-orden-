@@ -32,8 +32,10 @@ function sanitize(raw: unknown): CartLine[] {
     if (!l || typeof l !== 'object') continue
     const { id, qty, variant } = l as Record<string, unknown>
     if (typeof id !== 'string' || !productById.has(id)) continue
-    const options = productById.get(id)?.variants?.options ?? []
-    const v = typeof variant === 'string' && options.includes(variant) ? variant : undefined
+    const variants = productById.get(id)?.variants
+    const v = typeof variant === 'string' && variants?.options.includes(variant) ? variant : undefined
+    // Un producto con modelo/color sin uno válido (p. ej. se renombró un color) no puede pedirse así: se descarta
+    if (variants && !v) continue
     const key = lineKey(id, v)
     if (seen.has(key)) continue
     const n = Math.floor(Number(qty))
