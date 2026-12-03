@@ -146,7 +146,7 @@ function Catalog() {
       >
         <div className="relative mx-auto flex max-w-7xl items-end justify-between gap-6">
           <div>
-            <p className="inline-block rounded-full bg-amarillo px-3 py-1 text-xs md:text-sm font-bold tracking-[0.2em] text-tinta uppercase">Todos nuestros juguetes</p>
+            <p className="inline-block w-fit rounded-full bg-amarillo px-3 py-1 text-xs md:text-sm font-bold tracking-[0.2em] text-tinta uppercase">Todos nuestros juguetes</p>
             {/* En celular horizontal el título a 9rem ocupaba toda la primera pantalla */}
             <h1
               id="catalog-title"

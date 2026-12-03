@@ -1,8 +1,9 @@
 import { z } from 'zod'
+import { site } from '@/config/site'
 
 export const deliveryOptions = [
   { value: 'domicilio', label: 'Domicilio', hint: 'Te lo llevamos a casa' },
-  { value: 'recoger', label: 'Recoger en tienda', hint: 'Pasas por él cuando quieras' },
+  { value: 'recoger', label: 'Recoger en tienda', hint: `Pasas por él a ${site.address.replace(/, Bogotá$/, '')}` },
 ] as const
 
 export const checkoutSchema = z

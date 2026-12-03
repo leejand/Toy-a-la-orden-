@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from '@/lib/gsap'
 import { Clouds } from '@/components/fx/clouds'
-import { StarSticker, CrownSticker } from '@/components/fx/decor'
+import { StarSticker } from '@/components/fx/decor'
 import { onIntroDone } from '@/components/fx/page-transition'
 import { prefersReducedMotion } from '@/components/fx/smooth-scroll'
 import { BoxyRig } from '@/components/fx/boxy-rig'
@@ -78,6 +78,19 @@ export function Hero() {
           repeat: -1,
           delay: 1.6,
         })
+        // Los guantes tamborilean sobre las letras, uno después del otro (al ritmo del vaivén)
+        ;(['l', 'r'] as const).forEach((k, i) =>
+          gsap.to(`[data-hero-glove=${k}] [data-hero-peek-hands]`, {
+            yPercent: 0.45,
+            rotate: k === 'l' ? -3 : 3,
+            transformOrigin: k === 'l' ? '30.3% 45.4%' : '75.1% 46.3%',
+            duration: 0.8,
+            ease: 'sine.inOut',
+            yoyo: true,
+            repeat: -1,
+            delay: 1.6 + i * 0.8,
+          }),
+        )
       })
     }
     const off = onIntroDone(play)
@@ -119,15 +132,10 @@ export function Hero() {
     >
       <Clouds items={topClouds} duration={46} />
 
-      {/* Dos stickers, nada más */}
+      {/* Un sticker, nada más */}
       <div data-depth="0.6" className="absolute top-[18%] left-[6%] md:left-[8%]">
         <div data-hero-sticker className="size-12 md:size-20">
           <StarSticker className="size-full animate-spin-slow" />
-        </div>
-      </div>
-      <div data-depth="0.9" className="absolute top-[22%] right-[6%] md:top-[18%] md:right-[10%]">
-        <div data-hero-sticker className="w-14 md:w-24">
-          <CrownSticker className="w-full animate-wiggle" />
         </div>
       </div>
 

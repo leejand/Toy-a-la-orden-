@@ -16,11 +16,12 @@ export const boxyPoses = [
   { src: '/brand/boxy/celebrando.webp', name: 'Celebrando', mood: '¡Cumpleaños y fechas especiales!', bg: '#D50423' },
 ] as const
 
+/** Lo que prometemos a cada cliente */
 const personality = [
-  { title: 'Alegre', text: 'Colores vivos, sonrisas y energía de juego.' },
-  { title: 'Servicial', text: 'Siempre "a la orden": atenta y amable.' },
-  { title: 'Confiable', text: 'Juguetes seguros que los papás eligen tranquilos.' },
-  { title: 'Imaginativa', text: 'Cada juguete es el inicio de una aventura.' },
+  { title: 'Calidad', text: 'Juguetes que elegimos con cuidado para que duren y diviertan.' },
+  { title: 'Mejor precio', text: 'Precios justos para que regalar sea fácil.' },
+  { title: 'Envíos seguros', text: 'Tu pedido llega bien empacado hasta tu casa en Bogotá.' },
+  { title: 'A la orden', text: 'Te atendemos de cerca por WhatsApp, todos los días.' },
 ]
 
 /** Boxy cambia de pose sobre un círculo de color (sin marco ni tarjeta) */
@@ -90,22 +91,26 @@ export function About() {
         <BoxyShow />
 
         <div>
-          <p data-reveal className="inline-block rounded-full bg-amarillo px-3 py-1 text-sm font-bold tracking-[0.2em] text-tinta uppercase">
+          <p data-reveal className="inline-block w-fit rounded-full bg-amarillo px-3 py-1 text-sm font-bold tracking-[0.2em] text-tinta uppercase">
             ¿Quiénes somos?
           </p>
           <h2 id="about-title" data-reveal="0.05" className="mt-4 font-display text-[clamp(2.5rem,12vw,3rem)] leading-[1.02] text-white md:text-6xl">
-            La diversión, a tu servicio
+            Dos jóvenes, una juguetería a la orden
           </h2>
           <p data-reveal="0.1" className="mt-6 text-xl leading-relaxed text-white">
-            Toy a la Orden es una juguetería que pone la diversión al servicio de cada familia: juguetes para todas las
-            edades, atención cercana y la alegría de encontrar el regalo perfecto.
+            Somos dos jóvenes apasionados por el emprendimiento, y <strong className="text-amarillo">Toy a la Orden</strong> es el
+            reflejo de nuestra personalidad: alegre, divertida y siempre con ganas de jugar.
           </p>
           <p data-reveal="0.15" className="mt-4 text-lg leading-relaxed text-white">
+            Queremos que comprar un juguete te dé confianza: productos de calidad al mejor precio, atención cercana por
+            WhatsApp y envíos seguros en Bogotá. Escogemos cada juguete pensando en la sonrisa de quien lo va a abrir.
+          </p>
+          <p data-reveal="0.2" className="mt-4 text-lg leading-relaxed text-white">
             <strong className="text-amarillo">"Toy"</strong> es juguete en inglés y suena a <em>"estoy"</em>. Y{' '}
             <strong className="text-amarillo">"a la orden"</strong> es como decimos en Colombia que estamos listos para
             atenderte, siempre con una sonrisa.
           </p>
-          <div data-reveal="0.2">
+          <div data-reveal="0.25">
             <a href={whatsappUrl(greetingMessage)} target="_blank" rel="noopener noreferrer" className="btn-line mt-8 text-sm">
               <WhatsAppIcon className="size-5" /> Escríbenos
             </a>

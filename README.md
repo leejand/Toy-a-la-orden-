@@ -34,7 +34,7 @@ Edita **`src/config/site.ts`**:
 | `whatsappNumber` | Número que recibe los pedidos, **solo dígitos** con indicativo (ej. `573001234567`). También se puede definir con la variable de entorno `VITE_WHATSAPP_NUMBER` (ver `.env.example`). |
 | `whatsappDisplay` | Cómo se muestra el número en el pie de página. |
 | `whatsappAltNumber`, `whatsappAltDisplay` | Segundo WhatsApp (solo se muestra en el pie de página). |
-| `address`, `hours`, `instagram`, `instagramHandle`, `delivery` | Datos de contacto. Revisa `hours`: el horario sigue siendo de ejemplo. |
+| `address`, `hours`, `instagram`, `instagramHandle`, `delivery` | Datos de contacto. |
 
 ## Catálogo
 

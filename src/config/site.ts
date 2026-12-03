@@ -20,11 +20,14 @@ export const site = {
    */
   whatsappNumber: (import.meta.env.VITE_WHATSAPP_NUMBER as string | undefined) || '573143494227',
   whatsappDisplay: '+57 314 349 4227',
-  /** Segundo número de contacto (solo se muestra, no recibe los pedidos del carrito) */
+  /** Segundo número de contacto: se puede llamar o escribir (no recibe los pedidos del carrito) */
   whatsappAltNumber: '573153930742',
   whatsappAltDisplay: '+57 315 393 0742',
-  address: 'Cra 19D #64-73 Sur, Bogotá',
-  hours: 'Lun a Sáb · 9:00 a.m. – 7:00 p.m. · Dom 10:00 a.m. – 4:00 p.m.',
+  phone: '+573153930742',
+  phoneDisplay: '315 393 0742',
+  /** Punto donde se pasan a recoger los pedidos */
+  address: 'Cl. 74b Sur # 13-62, Bogotá',
+  hours: 'Todos los días · 10:00 a.m. a 8:00 p.m.',
   instagram: 'https://www.instagram.com/toy_alaorden/',
   instagramHandle: '@toy_alaorden',
   delivery: 'Domicilios en Bogotá',

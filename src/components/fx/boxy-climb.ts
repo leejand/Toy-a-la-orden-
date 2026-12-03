@@ -114,7 +114,11 @@ export function createHeroClimb(hero: HTMLElement) {
     const dip = a < 0.35 ? smooth(a / 0.35) : 1 - smooth((a - 0.35) / 0.65)
     const up = a < 0.35 ? 0 : smooth((a - 0.35) / 0.65)
     const headY = dip * 14 - up * 40
-    head.style.transform = `translateY(${pct(headY, STAGE_H)}) scale(${(1 + dip * 0.02).toFixed(3)}, ${(1 - dip * 0.04).toFixed(3)})`
+    // Más articulaciones: aprieta primero con una mano y luego con la otra, y la cabeza se inclina hacia la que empuja
+    const pressL = Math.sin(Math.PI * span(a, 0.05, 0.6))
+    const pressR = Math.sin(Math.PI * span(a, 0.35, 0.95))
+    const tilt = (pressR - pressL) * 3.5
+    head.style.transform = `translateY(${pct(headY, STAGE_H)}) rotate(${tilt.toFixed(2)}deg) scale(${(1 + dip * 0.02).toFixed(3)}, ${(1 - dip * 0.04).toFixed(3)})`
     head.style.opacity = (1 - smooth(span(r, 0.2, 0.27))).toFixed(3)
 
     // C · se empuja con las manos agarradas a las letras
@@ -164,11 +168,15 @@ export function createHeroClimb(hero: HTMLElement) {
     const t = backOut(clamp01((d - 0.2) / 0.6))
     for (const k of SIDES) {
       const g = glove[k]
-      if (g) g.style.transform = `scale(${gs.toFixed(4)})`
+      // Cada guante aprieta por su lado (A) y, mientras sube, alterna el agarre con el esfuerzo (C)
+      const grip = (k === 'l' ? pressL : pressR) + Math.max(0, Math.sin(c * Math.PI * 6 + (k === 'l' ? 0 : Math.PI))) * 0.5 * Math.sin(c * Math.PI)
+      const gRot = grip * (k === 'l' ? -5 : 5)
+      if (g) g.style.transform = `translateY(${pct(grip * 7, STAGE_H)}) rotate(${gRot.toFixed(2)}deg) scale(${(gs * (1 + grip * 0.04)).toFixed(4)}, ${(gs * (1 - grip * 0.07)).toFixed(4)})`
 
       // Brazo de goma: del hombro a la muñeca, con el codo hacia afuera
       const [x0, y0] = toStage(SHOULDER[k][0], SHOULDER[k][1], dx, dy, sx, sy)
-      const [x1, y1] = wrist(k, gs)
+      const [x1, wy] = wrist(k, gs)
+      const y1 = wy + grip * 7 // el brazo sigue al guante cuando aprieta
       const vx = x1 - x0
       const vy = y1 - y0
       const len = Math.hypot(vx, vy) || 1

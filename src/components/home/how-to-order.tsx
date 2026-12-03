@@ -33,7 +33,7 @@ export function HowToOrder() {
     <section ref={ref} id="como-pedir" data-boxy-pose="celebrando" data-boxy-say="¡Así de fácil!" aria-labelledby="como-pedir-title" className="relative px-4 py-24 md:px-8 md:py-32">
       <div className="mx-auto max-w-6xl">
         <div className="mb-14 flex flex-col gap-3 md:mb-20">
-          <p data-reveal className="inline-block rounded-full bg-amarillo px-3 py-1 text-sm font-bold tracking-[0.2em] text-tinta uppercase">
+          <p data-reveal className="inline-block w-fit rounded-full bg-amarillo px-3 py-1 text-sm font-bold tracking-[0.2em] text-tinta uppercase">
             Así de fácil
           </p>
           <h2 id="como-pedir-title" data-reveal="0.05" className="font-display text-5xl leading-none text-white md:text-7xl">

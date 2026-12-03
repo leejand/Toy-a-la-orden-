@@ -26,9 +26,9 @@ function Home() {
       <RailBand tone="amarillo" />
       <Showcase />
       <Rule />
-      <About />
-      <RailBand tone="rojo" reverse words={['Osito Miel', 'Bloqui', 'Dino Tito', 'Boxy', '¡A la orden!']} />
       <HowToOrder />
+      <RailBand tone="rojo" reverse words={['Osito Miel', 'Bloqui', 'Dino Tito', 'Boxy', '¡A la orden!']} />
+      <About />
       <BoxyWalker />
     </>
   )
