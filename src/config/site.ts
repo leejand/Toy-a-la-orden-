@@ -20,13 +20,14 @@ export const site = {
    */
   whatsappNumber: (import.meta.env.VITE_WHATSAPP_NUMBER as string | undefined) || '573143494227',
   whatsappDisplay: '+57 314 349 4227',
-  /** Segundo número de contacto: se puede llamar o escribir (no recibe los pedidos del carrito) */
-  whatsappAltNumber: '573153930742',
-  whatsappAltDisplay: '+57 315 393 0742',
-  phone: '+573153930742',
-  phoneDisplay: '315 393 0742',
-  /** Punto donde se pasan a recoger los pedidos */
-  address: 'Cl. 74b Sur # 13-62, Bogotá',
+  /**
+   * Sedes donde se pueden recoger los pedidos. Cada una tiene su WhatsApp: si el cliente elige
+   * recoger en una sede, el pedido se envía al número de esa sede.
+   */
+  stores: [
+    { id: 'santa-librada', name: 'Santa Librada', address: 'Cl. 74b Sur # 13-62', whatsapp: '573153930742', phoneDisplay: '315 393 0742' },
+    { id: 'san-francisco', name: 'San Francisco', address: 'Cra 19D # 64-73 Sur', whatsapp: '573143494227', phoneDisplay: '314 349 4227' },
+  ],
   hours: 'Todos los días · 10:00 a.m. a 8:00 p.m.',
   instagram: 'https://www.instagram.com/toy_alaorden/',
   instagramHandle: '@toy_alaorden',
@@ -34,6 +35,9 @@ export const site = {
 } as const
 
 export type Site = typeof site
+export type Store = (typeof site.stores)[number]
+export type StoreId = Store['id']
+export const getStore = (id?: string) => site.stores.find((s) => s.id === id)
 
 /** Convierte una ruta en URL absoluta si hay dominio configurado */
 export const absoluteUrl = (path: string) => (site.url ? new URL(path, `${site.url}/`).href : path)

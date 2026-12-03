@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Clock, MapPin, Phone, Truck } from 'lucide-react'
+import { Clock, MapPin, Truck } from 'lucide-react'
 import { Rail } from '@/components/fx/rail'
 import { RailDot, StarSticker } from '@/components/fx/decor'
 import { TLink } from '@/components/fx/page-transition'
@@ -82,13 +82,18 @@ export function Footer() {
           <div>
             <h2 className="mb-4 inline-block w-fit rounded-full bg-amarillo px-3 py-1 text-sm font-bold tracking-[0.2em] text-tinta uppercase">Visítanos</h2>
             <ul className="space-y-3 text-lg">
-              <li className="flex gap-3">
-                <MapPin className="mt-1 size-5 shrink-0 text-amarillo" aria-hidden />
-                <span>
-                  <span className="block text-base font-semibold">Recoge tu pedido en</span>
-                  {site.address}
-                </span>
-              </li>
+              {site.stores.map((st) => (
+                <li key={st.id} className="flex gap-3">
+                  <MapPin className="mt-1 size-5 shrink-0 text-amarillo" aria-hidden />
+                  <span>
+                    <span className="block text-base font-semibold">Sede {st.name}</span>
+                    {st.address}
+                    <a href={`tel:+${st.whatsapp}`} className="block text-base underline-offset-4 hover:underline">
+                      Tel. {st.phoneDisplay}
+                    </a>
+                  </span>
+                </li>
+              ))}
               <li className="flex gap-3">
                 <Clock className="mt-1 size-5 shrink-0 text-amarillo" aria-hidden />
                 {site.hours}
@@ -97,31 +102,18 @@ export function Footer() {
                 <Truck className="mt-1 size-5 shrink-0 text-amarillo" aria-hidden />
                 {site.delivery}
               </li>
-              <li className="flex gap-3">
-                <Phone className="mt-1 size-5 shrink-0 text-amarillo" aria-hidden />
-                <a href={`tel:${site.phone}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline -mt-2.5">
-                  Llámanos: {site.phoneDisplay}
-                </a>
-              </li>
             </ul>
           </div>
 
           <div>
             <h2 className="mb-4 inline-block w-fit rounded-full bg-amarillo px-3 py-1 text-sm font-bold tracking-[0.2em] text-tinta uppercase">Escríbenos</h2>
             <div className="flex flex-col items-start gap-3">
-              <a href={whatsappUrl(greetingMessage)} target="_blank" rel="noopener noreferrer" className="btn-line text-sm">
-                <WhatsAppIcon className="size-5" />
-                {site.whatsappDisplay}
-              </a>
-              <a
-                href={whatsappUrl(greetingMessage, site.whatsappAltNumber)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-line text-sm"
-              >
-                <WhatsAppIcon className="size-5" />
-                {site.whatsappAltDisplay}
-              </a>
+              {site.stores.map((st) => (
+                <a key={st.id} href={whatsappUrl(greetingMessage, st.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn-line text-sm">
+                  <WhatsAppIcon className="size-5" />
+                  {st.name} · {st.phoneDisplay}
+                </a>
+              ))}
               <a href={site.instagram} target="_blank" rel="noopener noreferrer" className="btn-line text-sm">
                 <InstagramIcon className="size-5" />
                 {site.instagramHandle}

@@ -3,7 +3,7 @@ import { site } from '@/config/site'
 
 export const deliveryOptions = [
   { value: 'domicilio', label: 'Domicilio', hint: 'Te lo llevamos a casa' },
-  { value: 'recoger', label: 'Recoger en tienda', hint: `Pasas por él a ${site.address.replace(/, Bogotá$/, '')}` },
+  { value: 'recoger', label: 'Recoger en tienda', hint: `En ${site.stores.map((s) => s.name).join(' o ')}` },
 ] as const
 
 export const checkoutSchema = z
@@ -23,6 +23,8 @@ export const checkoutSchema = z
       ),
     delivery: z.enum(['domicilio', 'recoger'], { message: 'Elige cómo quieres recibir tu pedido.' }),
     address: z.string().trim().max(120, 'Máximo 120 caracteres.'),
+    /** Sede donde lo recoge (solo con "recoger") */
+    store: z.string(),
     neighborhood: z.string().trim().max(60, 'Máximo 60 caracteres.'),
     giftWrap: z.boolean(),
     notes: z.string().trim().max(300, 'Máximo 300 caracteres.'),
@@ -35,6 +37,9 @@ export const checkoutSchema = z
         message: 'Necesitamos la dirección para el domicilio.',
       })
     }
+    if (data.delivery === 'recoger' && !site.stores.some((s) => s.id === data.store)) {
+      ctx.addIssue({ code: 'custom', path: ['store'], message: 'Elige en qué sede lo recoges.' })
+    }
   })
 
 export type CheckoutValues = z.infer<typeof checkoutSchema>
@@ -44,6 +49,7 @@ export const checkoutDefaults: CheckoutValues = {
   phone: '',
   delivery: 'domicilio',
   address: '',
+  store: '',
   neighborhood: '',
   giftWrap: false,
   notes: '',

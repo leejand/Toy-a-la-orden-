@@ -15,7 +15,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { cart, useCart } from '@/lib/cart'
 import { checkoutDefaults, checkoutSchema, deliveryOptions, type CheckoutValues } from '@/lib/checkout-schema'
-import { buildOrderMessage, whatsappUrl } from '@/lib/whatsapp'
+import { buildOrderMessage, orderPhone, whatsappUrl } from '@/lib/whatsapp'
 import { formatPrice, getCategory } from '@/data/catalog'
 import { site } from '@/config/site'
 import { cn } from '@/lib/utils'
@@ -49,7 +49,7 @@ function CartPage() {
   const { items, total, count, hydrated } = useCart()
   // Datos con los que se envió el pedido: el enlace se arma con la caja actual (si luego suma algo, el enlace se actualiza)
   const [sent, setSent] = useState<CheckoutValues | null>(null)
-  const sentUrl = useMemo(() => (sent && items.length > 0 ? whatsappUrl(buildOrderMessage(items, total, sent)) : null), [sent, items, total])
+  const sentUrl = useMemo(() => (sent && items.length > 0 ? whatsappUrl(buildOrderMessage(items, total, sent), orderPhone(sent)) : null), [sent, items, total])
   const showReady = sentUrl !== null
   const readyTitle = useRef<HTMLHeadingElement>(null)
   const { lenis } = useSmoothScroll()
@@ -91,10 +91,10 @@ function CartPage() {
   }, [reset])
 
   const onSubmit = (values: CheckoutValues) => {
-    const url = whatsappUrl(buildOrderMessage(items, total, values))
+    const url = whatsappUrl(buildOrderMessage(items, total, values), orderPhone(values))
     try {
-      const { name, phone, delivery: d, address, neighborhood } = values
-      window.localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name, phone, delivery: d, address, neighborhood }))
+      const { name, phone, delivery: d, address, neighborhood, store } = values
+      window.localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name, phone, delivery: d, address, neighborhood, store }))
     } catch {
       /* ignore */
     }
@@ -307,6 +307,40 @@ function CartPage() {
                   )}
                 />
               </fieldset>
+
+              {/* Recoger: hay que elegir la sede (cada una con su WhatsApp) */}
+              {delivery === 'recoger' && (
+                <fieldset className="animate-in fade-in slide-in-from-top-2" aria-describedby={formState.errors.store ? 'store-error' : undefined}>
+                  <legend className="mb-2 text-lg font-semibold">¿En qué sede lo recoges? *</legend>
+                  <Controller
+                    control={control}
+                    name="store"
+                    render={({ field }) => (
+                      <RadioGroup value={field.value} onValueChange={field.onChange} className="grid gap-3 @md:grid-cols-2" aria-invalid={!!formState.errors.store}>
+                        {site.stores.map((st) => (
+                          <Label
+                            key={st.id}
+                            htmlFor={`store-${st.id}`}
+                            className={cn(
+                              'flex cursor-pointer items-start gap-3 rounded-2xl border-[3px] p-4 transition-[background-color,translate] duration-200 hover:-translate-y-0.5',
+                              field.value === st.id ? 'border-tinta bg-amarillo shadow-[0_4px_0_0_#151837]' : 'bg-white',
+                              formState.errors.store ? 'border-rojo' : 'border-tinta',
+                            )}
+                          >
+                            <RadioGroupItem id={`store-${st.id}`} value={st.id} className="mt-1 size-5 border-[3px] border-tinta" />
+                            <span>
+                              <span className="block text-lg font-semibold">Sede {st.name}</span>
+                              <span className="block text-sm font-normal text-tinta/75">{st.address}</span>
+                              <span className="block text-sm font-normal text-tinta/75">WhatsApp {st.phoneDisplay}</span>
+                            </span>
+                          </Label>
+                        ))}
+                      </RadioGroup>
+                    )}
+                  />
+                  <FieldError id="store-error" message={formState.errors.store?.message} />
+                </fieldset>
+              )}
 
               {delivery === 'domicilio' && (
                 <div className="grid gap-5 animate-in fade-in slide-in-from-top-2 @md:grid-cols-[1.4fr_1fr]">

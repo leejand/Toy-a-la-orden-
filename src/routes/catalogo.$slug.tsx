@@ -291,7 +291,7 @@ function ProductDetail({ product }: { product: Product }) {
               <ul className="mt-8 grid gap-3 sm:grid-cols-3 md:mt-10 lg:grid-cols-1 xl:grid-cols-3 short-land:grid-cols-1">
                 {[
                   { icon: Truck, title: 'Domicilios', text: `En ${site.city}` },
-                  { icon: Store, title: 'Recoge en tienda', text: site.address.replace(/, Bogotá$/, '') },
+                  { icon: Store, title: 'Recoge en tienda', text: `Sedes ${site.stores.map((s) => s.name).join(' y ')}` },
                   { icon: Gift, title: 'Para regalo', text: 'Te lo envolvemos' },
                 ].map(({ icon: Icon, title, text }) => (
                   <li key={title} className="flex items-center gap-3 rounded-2xl border-2 border-white/50 p-3 text-sm">

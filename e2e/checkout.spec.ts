@@ -50,14 +50,24 @@ test.describe('Checkout /carrito', () => {
     await form.getByText('Recoger en tienda').click()
     await expect(page.getByRole('radio', { name: /Recoger en tienda/ })).toBeChecked()
     await expect(page.locator('#address')).toHaveCount(0)
+    await expect(alerts.filter({ hasText: 'Necesitamos la dirección' })).toHaveCount(0)
+
+    // Hay que elegir la sede
+    await page.getByTestId('send-order').click()
+    await expect(alerts.filter({ hasText: 'Elige en qué sede lo recoges.' })).toBeVisible()
+    await expect(page.getByTestId('order-ready')).toHaveCount(0)
+    await form.getByText('Sede Santa Librada').click()
+    await expect(page.getByRole('radio', { name: /Sede Santa Librada/ })).toBeChecked()
     await expect(alerts).toHaveCount(0)
 
     await page.getByTestId('send-order').click()
     await expect(page.getByTestId('order-ready')).toBeVisible()
     await expect.poll(() => whatsappUrls.length).toBeGreaterThan(0)
+    // El pedido va al WhatsApp de la sede elegida
+    expect(whatsappUrls[0]).toMatch(/^https:\/\/wa\.me\/573153930742\?text=/)
     const text = norm(decodeText(whatsappUrls[0]))
     expect(text).toContain('Nombre: Ana')
-    expect(text).toContain('Entrega: Recoger en tienda')
+    expect(text).toContain('Entrega: Recoger en la sede Santa Librada (Cl. 74b Sur # 13-62)')
     expect(text).not.toContain('Dirección')
   })
 
@@ -110,6 +120,7 @@ test.describe('Checkout /carrito', () => {
     await gotoApp(page, '/carrito')
     await page.locator('#name').fill('Pedro')
     await page.getByText('Recoger en tienda').click()
+    await page.getByTestId('checkout-form').getByText('Sede San Francisco').click()
     await page.getByTestId('send-order').click()
     await expect(page.getByTestId('order-ready')).toBeVisible()
 

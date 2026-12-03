@@ -37,7 +37,7 @@ const steps = [
 
 const perks = [
   { icon: Truck, text: site.delivery },
-  { icon: Store, text: `Recoge en ${site.address.replace(/, Bogotá$/, '')}` },
+  { icon: Store, text: `Recoge en ${site.stores.map((s) => s.name).join(' o ')}` },
   { icon: Gift, text: 'Lo envolvemos para regalo' },
 ]
 

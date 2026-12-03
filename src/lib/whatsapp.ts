@@ -1,4 +1,4 @@
-import { site } from '@/config/site'
+import { getStore, site } from '@/config/site'
 import { formatPrice } from '@/data/catalog'
 import type { CartItem } from '@/lib/cart'
 import type { CheckoutValues } from '@/lib/checkout-schema'
@@ -25,7 +25,8 @@ export function buildOrderMessage(items: CartItem[], total: number, customer?: C
       lines.push(`🚚 Entrega: Domicilio`)
       lines.push(`📍 Dirección: ${customer.address}${customer.neighborhood ? ` (${customer.neighborhood})` : ''}`)
     } else {
-      lines.push(`🏬 Entrega: Recoger en tienda`)
+      const store = getStore(customer.store)
+      lines.push(store ? `🏬 Entrega: Recoger en la sede ${store.name} (${store.address})` : `🏬 Entrega: Recoger en tienda`)
     }
     if (customer.giftWrap) lines.push('🎁 Quiero que lo envuelvan para regalo')
     if (customer.notes) lines.push(`📝 Notas: ${customer.notes}`)
@@ -35,6 +36,11 @@ export function buildOrderMessage(items: CartItem[], total: number, customer?: C
     customer?.delivery === 'recoger' ? '¿Me confirman disponibilidad y cuándo puedo pasar por él? ¡Gracias!' : '¿Me confirman disponibilidad y el valor del envío? ¡Gracias!',
   )
   return lines.join('\n')
+}
+
+/** Número que recibe el pedido: el de la sede elegida si se recoge en tienda; si no, el principal */
+export function orderPhone(customer?: CheckoutValues) {
+  return (customer?.delivery === 'recoger' && getStore(customer.store)?.whatsapp) || site.whatsappNumber
 }
 
 export function buildProductQuestion(name: string, price: number, url?: string) {
