@@ -110,11 +110,15 @@ export function Header() {
       <div className="mx-auto max-w-7xl pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] md:pr-[max(1.5rem,env(safe-area-inset-right))] md:pl-[max(1.5rem,env(safe-area-inset-left))]">
         <nav
           aria-label="Principal"
+          // El reflejo del vidrio sigue al puntero
+          onPointerMove={(e) => {
+            if (e.pointerType !== 'mouse') return
+            const r = e.currentTarget.getBoundingClientRect()
+            e.currentTarget.style.setProperty('--glass-x', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`)
+          }}
           className={cn(
-            'flex items-center justify-between gap-3 rounded-full border-[3px] px-2 py-1.5 transition-all duration-300',
-            solid
-              ? 'border-white/30 bg-pelota shadow-[0_6px_0_0_rgba(21,24,55,0.25)]'
-              : 'border-transparent bg-transparent',
+            'flex items-center justify-between gap-3 rounded-full border-[1.5px] px-2 py-1.5 transition-[background-color,border-color,box-shadow] duration-300',
+            solid ? 'liquid-glass border-white/50' : 'border-transparent bg-transparent',
           )}
         >
           <TLink to="/" className="group flex shrink-0 items-center" aria-label="Toy a la Orden · Inicio">
@@ -190,7 +194,7 @@ export function Header() {
           id="mobile-menu"
           hidden={!menuOpen}
           // En pantallas bajas el menú se desplaza por dentro en vez de salirse por abajo
-          className="mt-3 max-h-[calc(100svh-6.5rem)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[28px] border-2 border-white/25 bg-pelota p-4 md:hidden"
+          className="mt-3 max-h-[calc(100svh-6.5rem)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[28px] border-[1.5px] border-white/50 liquid-glass p-4 md:hidden"
           data-lenis-prevent
         >
           <ul className="flex flex-col gap-2" onClick={() => setMenuOpen(false)}>

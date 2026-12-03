@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { BadgeCheck, HeartHandshake, Rocket, Shuffle, Sparkles, Tag, Truck, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, HeartHandshake, Rocket, Shuffle, Tag, Truck, type LucideIcon } from 'lucide-react'
 import { gsap } from '@/lib/gsap'
 import { useScrollFx } from '@/hooks/use-scroll-fx'
 import { prefersReducedMotion } from '@/components/fx/smooth-scroll'
@@ -19,10 +19,10 @@ export const boxyPoses = [
 
 /** Lo que prometemos a cada cliente */
 const personality = [
-  { title: 'Calidad', text: 'Juguetes que elegimos con cuidado para que duren y diviertan.', icon: BadgeCheck, color: '#FDD501' },
-  { title: 'Mejor precio', text: 'Precios justos para que regalar sea fácil.', icon: Tag, color: '#FF8FB1' },
-  { title: 'Envíos seguros', text: 'Tu pedido llega bien empacado hasta tu casa en Bogotá.', icon: Truck, color: '#92C918' },
-  { title: 'A la orden', text: 'Te atendemos de cerca por WhatsApp, todos los días.', icon: HeartHandshake, color: '#E1760A' },
+  { title: 'Calidad', text: 'Juguetes que duran y divierten.', icon: BadgeCheck, color: '#FDD501' },
+  { title: 'Mejor precio', text: 'Precios justos para regalar feliz.', icon: Tag, color: '#FF8FB1' },
+  { title: 'Envíos seguros', text: 'Bien empacado hasta tu casa.', icon: Truck, color: '#92C918' },
+  { title: 'A la orden', text: 'Te atendemos todos los días.', icon: HeartHandshake, color: '#E1760A' },
 ]
 
 /**
@@ -113,7 +113,7 @@ function InfoCard({ icon: Icon, color, title, children, tilt = 0, reveal }: { ic
 
 /**
  * "¿Quiénes somos?": título y una línea de entrada; debajo, dividido en dos: Boxy animado (cambia
- * de pose) a un lado y tarjetas con la historia, la promesa, los valores y el porqué del nombre al otro.
+ * de pose) a un lado y, al otro, lo esencial: la historia en una tarjeta y los cuatro valores.
  */
 export function About() {
   const ref = useRef<HTMLElement>(null)
@@ -127,7 +127,7 @@ export function About() {
         <div data-parallax="0.3" className="absolute top-[30%] -left-14 hidden w-48 opacity-90 lg:block">
           <Cloud className="w-full" />
         </div>
-        <div data-spin="200" className="absolute top-[14%] left-[46%] hidden size-10 md:block">
+        <div data-spin="200" className="absolute top-[6%] left-[62%] hidden size-10 md:block">
           <StarSticker className="size-full" />
         </div>
       </div>
@@ -146,7 +146,7 @@ export function About() {
             </span>
           </h2>
           <p data-reveal="0.1" className="mt-6 text-xl leading-relaxed text-white md:text-2xl">
-            Emprendimos con una idea sencilla: que encontrar el juguete perfecto sea tan divertido como jugar con él.
+            Elegimos cada juguete pensando en la sonrisa de quien lo va a abrir.
           </p>
         </div>
 
@@ -166,12 +166,8 @@ export function About() {
               className="pointer-events-none absolute -top-20 right-2 h-24 w-auto rotate-6 md:-top-24 md:h-28"
             />
             <InfoCard icon={Rocket} color="#FDD501" title="Nuestra historia" tilt={-1} reveal={0}>
-              Somos dos jóvenes apasionados por el emprendimiento. <strong>Toy a la Orden</strong> es el reflejo de nuestra
-              personalidad: alegre, divertida y siempre con ganas de jugar.
-            </InfoCard>
-            <InfoCard icon={HeartHandshake} color="#FF8FB1" title="Nuestra promesa" tilt={1} reveal={0.08}>
-              Que comprar un juguete te dé confianza: productos de calidad al mejor precio, atención cercana por WhatsApp
-              y envíos seguros en Bogotá.
+              Somos dos jóvenes emprendedores y <strong>Toy a la Orden</strong> es nuestra personalidad hecha juguetería:
+              alegre, divertida y siempre lista para atenderte.
             </InfoCard>
 
             {/* Valores en tarjetitas */}
@@ -182,15 +178,11 @@ export function About() {
                     <p.icon className="size-5 text-tinta" aria-hidden strokeWidth={2.4} />
                   </span>
                   <p className="mt-2 font-display text-lg leading-tight text-morado">{p.title}</p>
-                  <p className="mt-1 text-sm leading-snug text-tinta md:text-[0.95rem]">{p.text}</p>
+                  <p className="mt-1 text-base leading-snug text-tinta">{p.text}</p>
                 </li>
               ))}
             </ul>
 
-            <InfoCard icon={Sparkles} color="#92C918" title="¿Por qué «Toy a la Orden»?" tilt={-0.5} reveal={0.2}>
-              <strong>"Toy"</strong> es juguete en inglés y suena a <em>"estoy"</em>. Y <strong>"a la orden"</strong> es como
-              decimos en Colombia que estamos listos para atenderte, siempre con una sonrisa.
-            </InfoCard>
 
             <div data-reveal="0.25">
               <a href={whatsappUrl(greetingMessage)} target="_blank" rel="noopener noreferrer" className="btn-toy h-13 px-6 text-base" data-variant="whatsapp">
