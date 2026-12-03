@@ -131,7 +131,8 @@ export function Rail({ children, speed = 1.2, reverse = false, className, scroll
       io.disconnect()
       for (const s of spinners) setSpin(s, true)
     }
-  }, [speed, reverse, scrollInfluence, velocity])
+    // copies: al cambiar el número de copias cambian los separadores que hay que vigilar
+  }, [speed, reverse, scrollInfluence, velocity, copies])
 
   const group = (key: string, hidden: boolean) => (
     <div key={key} className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>

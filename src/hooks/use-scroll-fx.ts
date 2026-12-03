@@ -29,6 +29,10 @@ export function useScrollFx(ref: RefObject<HTMLElement | null>, deps: unknown[] 
             duration: 0.9,
             delay,
             ease: 'power3.out',
+            // Sin translate3d: cada reveal no se sube a su propia capa compuesta (en móvil eran cientos
+            // de capas creadas y destruidas por pasada de scroll); al terminar quedan sin transform
+            force3D: false,
+            clearProps: 'transform',
             scrollTrigger: { trigger: el, start: 'top 90%', once: true },
           },
         )
@@ -47,6 +51,8 @@ export function useScrollFx(ref: RefObject<HTMLElement | null>, deps: unknown[] 
             duration: 1.1,
             delay,
             ease: 'elastic.out(1,0.5)',
+            force3D: false,
+            clearProps: 'transform',
             scrollTrigger: { trigger: el, start: 'top 92%', once: true },
           },
         )
