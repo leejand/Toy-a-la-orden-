@@ -10,6 +10,8 @@ import { cn } from '@/lib/utils'
 
 /** Inclinación de cada juguete (como el --rotate de la referencia) */
 const tilts = [-6, 5, -3, 7]
+/** Colores del estallido detrás de cada juguete (paleta del manual, variados aunque sean de la misma categoría) */
+const burstColors = ['#FF8FB1', '#92C918', '#FDD501', '#7023B8', '#E1760A', '#D50423']
 
 function badgeLabel(p: Product) {
   if (p.badge === 'nuevo') return 'Nuevo'
@@ -45,7 +47,7 @@ function ShowcaseItem({ product, index }: { product: Product; index: number }) {
         {/* Estallido del color de la categoría: siempre detrás; gira y crece al hover */}
         <span aria-hidden className="absolute -inset-[3%]" style={{ rotate: `${index * 9}deg` }}>
           <Burst
-            color={color}
+            color={burstColors[index % burstColors.length]}
             className="size-full transition-[scale,rotate] duration-700 ease-[var(--ease-bounce)] group-hover:scale-110 group-hover:rotate-[24deg]"
           />
         </span>

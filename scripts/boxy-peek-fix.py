@@ -6,7 +6,8 @@ S, OUT = sys.argv[1], sys.argv[2]
 def kind(c):
     r, g, b, a = c
     if a < 40: return 'empty'
-    if b > r + 30 and b > g + 10: return 'blue'
+    # azul del logo viejo (verde >= rojo); el morado de la gorra tiene más rojo que verde y no entra aquí
+    if b > r + 30 and b > g + 10 and g >= r * 0.8: return 'blue'
     if r > 150 and b < 120 and g > 60: return 'body'
     if r < 80 and g < 80 and b < 90: return 'ink'
     if r > 110 and b > 140 and g < 130: return 'cap'
@@ -83,3 +84,49 @@ for y in range(H):
         mp[x, y] = (0, 0, 0, 0)
 man.save(f'{OUT}/manos.webp', quality=92, method=6)
 print('ok')
+
+
+# ── Halo: anillo tenue de píxeles claros (restos del borde blanco del dibujo original) ──
+# Se quedan solo las piezas grandes conectadas (cuerpo/gorra/corona/guantes) y un borde de 2 px.
+from collections import deque
+
+def clean_halo(path, min_area=1500, grow=2):
+    im = Image.open(path).convert('RGBA')
+    w, h = im.size
+    a = im.split()[3].load()
+    solid = bytearray(w * h)
+    for y in range(h):
+        for x in range(w):
+            if a[x, y] > 160:
+                solid[y * w + x] = 1
+    keep = Image.new('L', (w, h), 0)
+    kp = keep.load()
+    seen = bytearray(w * h)
+    for start in range(w * h):
+        if not solid[start] or seen[start]:
+            continue
+        comp = []
+        q = deque([start])
+        seen[start] = 1
+        while q:
+            i = q.popleft()
+            comp.append(i)
+            x, y = i % w, i // w
+            for j in (i - 1 if x else -1, i + 1 if x < w - 1 else -1, i - w if y else -1, i + w if y < h - 1 else -1):
+                if j >= 0 and solid[j] and not seen[j]:
+                    seen[j] = 1
+                    q.append(j)
+        if len(comp) >= min_area:
+            for i in comp:
+                kp[i % w, i // w] = 255
+    keep = keep.filter(ImageFilter.MaxFilter(grow * 2 + 1)).load()
+    p = im.load()
+    for y in range(h):
+        for x in range(w):
+            if p[x, y][3] and not keep[x, y]:
+                p[x, y] = (0, 0, 0, 0)
+    im.save(path, quality=92, method=6)
+
+clean_halo(f'{OUT}/cabeza.webp')
+clean_halo(f'{OUT}/manos.webp')
+print('halo ok')
