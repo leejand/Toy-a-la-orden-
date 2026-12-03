@@ -8,6 +8,7 @@ import { useSmoothScroll } from '@/components/fx/smooth-scroll'
 import { QtyStepper } from '@/components/shop/qty-stepper'
 import { ProductVisual } from '@/components/shop/product-visual'
 import { WhatsAppIcon } from '@/components/shop/whatsapp-icon'
+import { CartUpsells } from '@/components/shop/cart-upsells'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -15,7 +16,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { cart, useCart } from '@/lib/cart'
 import { checkoutDefaults, checkoutSchema, deliveryOptions, type CheckoutValues } from '@/lib/checkout-schema'
 import { buildOrderMessage, whatsappUrl } from '@/lib/whatsapp'
-import { ageLabel, formatPrice } from '@/data/catalog'
+import { formatPrice, getCategory } from '@/data/catalog'
 import { site } from '@/config/site'
 import { cn } from '@/lib/utils'
 
@@ -164,31 +165,35 @@ function CartPage() {
             {/* Lista */}
             <div>
               <ul className="space-y-4" aria-label="Juguetes en tu pedido">
-                {items.map(({ product, qty, lineTotal }) => (
-                  <li key={product.id} className="sticker-card flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap" data-testid="cart-page-line">
+                {items.map(({ key, product, qty, lineTotal, variant, label }) => (
+                  <li key={key} className="sticker-card flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap" data-testid="cart-page-line">
                     <TLink
                       to="/catalogo/$slug"
                       params={{ slug: product.slug }}
-                      className="grid size-24 shrink-0 place-items-center rounded-2xl border-[3px] border-tinta p-2"
-                      style={{ backgroundColor: product.bg }}
+                      className="size-24 shrink-0 overflow-hidden rounded-2xl border-[3px] border-tinta bg-white"
                       aria-label={`Ver ${product.name}`}
                     >
-                      <ProductVisual product={product} />
+                      <ProductVisual product={product} sizes="96px" alt="" />
                     </TLink>
                     <div className="min-w-0 flex-1">
                       <p className="font-display text-xl text-morado">{product.name}</p>
-                      <p className="text-base text-tinta/70">
-                        {formatPrice(product.price)} c/u · {ageLabel(product)}
+                      {variant && product.variants && (
+                        <p className="text-base font-semibold text-tinta">
+                          {product.variants.label}: {variant}
+                        </p>
+                      )}
+                      <p className="text-base text-tinta/75">
+                        {formatPrice(product.price)} c/u · {getCategory(product.category)?.short}
                       </p>
                     </div>
                     <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
-                      <QtyStepper value={qty} label={product.name} onChange={(n) => cart.setQty(product.id, n)} />
+                      <QtyStepper value={qty} label={label} onChange={(n) => cart.setQty(key, n)} />
                       <p className="min-w-28 text-right font-display text-xl">{formatPrice(lineTotal)}</p>
                       <button
                         type="button"
-                        onClick={() => cart.remove(product.id)}
+                        onClick={() => cart.remove(key)}
                         className="grid size-10 place-items-center rounded-full text-rojo hover:bg-rojo/10"
-                        aria-label={`Quitar ${product.name} del pedido`}
+                        aria-label={`Quitar ${label} del pedido`}
                       >
                         <Trash2 className="size-5" />
                       </button>
@@ -203,6 +208,8 @@ function CartPage() {
                 </span>
               </div>
               <p className="mt-3 text-base text-white/80">* El valor del domicilio y la disponibilidad se confirman por WhatsApp.</p>
+
+              <CartUpsells cartProducts={items.map((i) => i.product)} />
             </div>
 
             {/* Formulario */}
@@ -337,10 +344,10 @@ function CartPage() {
                 <FieldError id="notes-error" message={formState.errors.notes?.message} />
               </div>
 
-              <button type="submit" className="btn-toy h-16 w-full text-xl" data-variant="whatsapp" data-testid="send-order">
-                <WhatsAppIcon className="size-6" /> Enviar pedido por WhatsApp
+              <button type="submit" className="btn-toy h-16 w-full px-4 text-lg sm:text-xl" data-variant="whatsapp" data-testid="send-order">
+                <WhatsAppIcon className="size-6" /> Enviar por WhatsApp
               </button>
-              <p className="text-center text-sm text-tinta/60">Se abrirá WhatsApp con tu pedido listo para enviar.</p>
+              <p className="text-center text-sm text-tinta/75">Se abrirá WhatsApp con tu pedido listo para enviar.</p>
             </form>
           </div>
         )}

@@ -9,6 +9,7 @@ import { cart, useCart } from '@/lib/cart'
 import { formatPrice } from '@/data/catalog'
 import { buildOrderMessage, whatsappUrl } from '@/lib/whatsapp'
 import { WhatsAppIcon } from './whatsapp-icon'
+import { CartUpsells } from './cart-upsells'
 
 export function CartSheet() {
   const { items, count, total, open } = useCart()
@@ -42,7 +43,7 @@ export function CartSheet() {
           <div className="flex items-end gap-3">
             <img src="/brand/boxy/celebrando.webp" alt="" className="-mb-4 h-20 w-auto animate-bob" />
             <div>
-              <SheetTitle className="title-logo-sm text-3xl">Tu pedido</SheetTitle>
+              <SheetTitle className="title-logo-sm text-3xl text-amarillo">Tu pedido</SheetTitle>
               <SheetDescription className="text-base font-medium text-white/90">
                 {count === 0 ? 'Tu caja de juguetes está vacía' : `${count} juguete${count === 1 ? '' : 's'} en tu caja`}
               </SheetDescription>
@@ -61,39 +62,46 @@ export function CartSheet() {
           </div>
         ) : (
           <>
-            <ul className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4" aria-label="Juguetes en tu pedido">
-              {items.map(({ product, qty, lineTotal }) => (
-                <li
-                  key={product.id}
-                  className="sticker-card flex items-center gap-3 p-3 animate-in fade-in slide-in-from-right-4"
-                  data-testid="cart-line"
-                >
-                  <div
-                    className="grid size-20 shrink-0 place-items-center rounded-2xl border-[3px] border-tinta p-1.5"
-                    style={{ backgroundColor: product.bg }}
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">
+              <ul className="space-y-3" aria-label="Juguetes en tu pedido">
+                {items.map(({ key, product, qty, lineTotal, variant, label }) => (
+                  <li
+                    key={key}
+                    className="sticker-card flex items-center gap-3 p-3 animate-in fade-in slide-in-from-right-4"
+                    data-testid="cart-line"
                   >
-                    <ProductVisual product={product} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 font-display text-lg leading-tight text-morado">{product.name}</p>
-                    <p className="text-sm text-tinta/75">
-                      {formatPrice(product.price)} c/u · <span className="font-semibold text-tinta">{formatPrice(lineTotal)}</span>
-                    </p>
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      <QtyStepper size="sm" value={qty} label={product.name} onChange={(n) => cart.setQty(product.id, n)} />
-                      <button
-                        type="button"
-                        onClick={() => cart.remove(product.id)}
-                        className="grid size-11 shrink-0 place-items-center rounded-full text-rojo transition-colors hover:bg-rojo/10"
-                        aria-label={`Quitar ${product.name} del pedido`}
-                      >
-                        <Trash2 className="size-5" />
-                      </button>
+                    <div
+                      className="size-20 shrink-0 overflow-hidden rounded-2xl border-[3px] border-tinta bg-white"
+                    >
+                      <ProductVisual product={product} sizes="80px" alt="" />
                     </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 font-display text-lg leading-tight text-morado">{product.name}</p>
+                      {variant && product.variants && (
+                        <p className="text-sm font-semibold text-tinta">
+                          {product.variants.label}: {variant}
+                        </p>
+                      )}
+                      <p className="text-sm text-tinta/75">
+                        {formatPrice(product.price)} c/u · <span className="font-semibold text-tinta">{formatPrice(lineTotal)}</span>
+                      </p>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <QtyStepper size="sm" value={qty} label={label} onChange={(n) => cart.setQty(key, n)} />
+                        <button
+                          type="button"
+                          onClick={() => cart.remove(key)}
+                          className="grid size-11 shrink-0 place-items-center rounded-full text-rojo transition-colors hover:bg-rojo/10"
+                          aria-label={`Quitar ${label} del pedido`}
+                        >
+                          <Trash2 className="size-5" />
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <CartUpsells cartProducts={items.map((i) => i.product)} compact />
+            </div>
             <div className="space-y-3 border-t-[3px] border-tinta bg-white px-5 pt-4 pb-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-lg font-semibold">Total</span>
@@ -101,7 +109,7 @@ export function CartSheet() {
                   {formatPrice(total)}
                 </span>
               </div>
-              <p className="text-sm text-tinta/70">El valor del domicilio se confirma por WhatsApp.</p>
+              <p className="text-sm text-tinta/75">El valor del domicilio se confirma por WhatsApp.</p>
               <TLink
                 to="/carrito"
                 className="btn-toy h-14 w-full text-lg"
@@ -120,6 +128,7 @@ export function CartSheet() {
                 <WhatsAppIcon className="size-5" />
                 Pedir rápido por WhatsApp
               </a>
+              <p className="text-center text-xs text-tinta/75">El pedido rápido va sin datos de entrega: los acordamos por chat.</p>
             </div>
           </>
         )}

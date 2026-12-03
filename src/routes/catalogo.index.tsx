@@ -2,27 +2,39 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { z } from 'zod'
 import { Search, X } from 'lucide-react'
+import { WhatsAppIcon } from '@/components/shop/whatsapp-icon'
 import { gsap } from '@/lib/gsap'
 import { ProductCard } from '@/components/shop/product-card'
 import { onIntroDone } from '@/components/fx/page-transition'
 import { prefersReducedMotion } from '@/components/fx/smooth-scroll'
-import { ageRanges, categories, getCategory, matchesAge, products, type Product } from '@/data/catalog'
+import {
+  byCatalogOrder,
+  categories,
+  featuredProducts,
+  getCategory,
+  matchesPrice,
+  matchesQuery,
+  priceRanges,
+  products,
+  type Product,
+} from '@/data/catalog'
+import { buildSearchQuestion, whatsappUrl } from '@/lib/whatsapp'
 import { site } from '@/config/site'
 import { cn } from '@/lib/utils'
 
 const sortOptions = [
-  { value: 'destacados', label: 'Destacados' },
+  { value: 'destacados', label: 'Recomendados' },
   { value: 'precio-asc', label: 'Menor precio' },
   { value: 'precio-desc', label: 'Mayor precio' },
   { value: 'nombre', label: 'Nombre (A-Z)' },
 ] as const
 
 const categoryIds = categories.map((c) => c.id) as [string, ...string[]]
-const ageIds = ageRanges.map((a) => a.id) as [string, ...string[]]
+const priceIds = priceRanges.map((r) => r.id) as [string, ...string[]]
 
 const searchSchema = z.object({
   cat: z.enum(categoryIds).optional().catch(undefined),
-  edad: z.enum(ageIds).optional().catch(undefined),
+  precio: z.enum(priceIds).optional().catch(undefined),
   q: z
     .string()
     .trim()
@@ -41,18 +53,12 @@ export const Route = createFileRoute('/catalogo/')({
       { title: `Catálogo de juguetes · ${site.name}` },
       {
         name: 'description',
-        content: 'Peluches, bloques, dinos, robots, juegos de mesa y más. Arma tu pedido y envíalo por WhatsApp.',
+        content: 'Peluches bailarines, carros a control remoto, pistas, cocinas, maquillaje, hidrogel y scooters. Arma tu pedido y envíalo por WhatsApp.',
       },
     ],
   }),
   component: Catalog,
 })
-
-const normalize = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
 
 function sortProducts(list: Product[], orden: CatalogSearch['orden']) {
   const copy = [...list]
@@ -64,7 +70,7 @@ function sortProducts(list: Product[], orden: CatalogSearch['orden']) {
     case 'nombre':
       return copy.sort((a, b) => a.name.localeCompare(b.name, 'es'))
     default:
-      return copy.sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
+      return copy.sort(byCatalogOrder)
   }
 }
 
@@ -115,35 +121,36 @@ function Catalog() {
     }
   }, [])
 
-  const results = useMemo(() => {
-    const q = normalize(search.q ?? '')
-    const filtered = products.filter(
-      (p) =>
-        (!search.cat || p.category === search.cat) &&
-        (!search.edad || matchesAge(p, search.edad as (typeof ageRanges)[number]['id'])) &&
-        (!q || normalize(`${p.name} ${p.description} ${getCategory(p.category)?.name ?? ''}`).includes(q)),
-    )
-    return sortProducts(filtered, search.orden)
+  const { results, catCounts, priceCounts } = useMemo(() => {
+    const byQuery = search.q ? products.filter((p) => matchesQuery(p, search.q!)) : products
+    // Cada grupo de chips cuenta con los demás filtros activos (como los filtros de una tienda grande)
+    const forCats = byQuery.filter((p) => matchesPrice(p, search.precio))
+    const forPrices = byQuery.filter((p) => !search.cat || p.category === search.cat)
+    const catCounts: Record<string, number> = { all: forCats.length }
+    for (const p of forCats) catCounts[p.category] = (catCounts[p.category] ?? 0) + 1
+    const priceCounts = Object.fromEntries(priceRanges.map((r) => [r.id, forPrices.filter((p) => matchesPrice(p, r.id)).length]))
+    const filtered = forCats.filter((p) => !search.cat || p.category === search.cat)
+    return { results: sortProducts(filtered, search.orden), catCounts, priceCounts }
   }, [search])
 
   const activeCategory = search.cat ? getCategory(search.cat) : undefined
-  const hasFilters = !!(search.cat || search.edad || search.q)
-  const filterKey = `${search.cat}-${search.edad}-${search.q}-${search.orden}`
+  const hasFilters = !!(search.cat || search.q || search.precio)
+  const filterKey = `${search.cat}-${search.precio}-${search.q}-${search.orden}`
 
   return (
     <>
-      <section ref={hero} aria-labelledby="catalog-title" className="relative overflow-hidden px-4 pt-32 pb-10 md:px-8 md:pt-40 md:pb-14">
+      <section ref={hero} aria-labelledby="catalog-title" className="relative overflow-hidden px-4 pt-24 pb-4 md:px-8 md:pt-40 md:pb-14">
         <div className="relative mx-auto flex max-w-7xl items-end justify-between gap-6">
           <div>
-            <p className="text-sm font-semibold tracking-[0.3em] text-amarillo uppercase">Todos nuestros juguetes</p>
-            <h1 id="catalog-title" className="title-logo mt-2 flex text-[15vw] leading-none md:text-[9rem]" aria-label="Catálogo">
+            <p className="text-xs font-semibold tracking-[0.3em] text-amarillo uppercase md:text-sm">Todos nuestros juguetes</p>
+            <h1 id="catalog-title" className="title-logo mt-1 flex text-[13vw] leading-none md:mt-2 md:text-[9rem]" aria-label="Catálogo">
               {'Catálogo'.split('').map((ch, i) => (
                 <span key={i} data-cat-letter className="hero-letter" aria-hidden>
                   {ch}
                 </span>
               ))}
             </h1>
-            <p className="mt-4 max-w-lg text-lg text-white/90 md:text-xl">
+            <p className="mt-4 hidden max-w-lg text-lg text-white md:block md:text-xl">
               Elige, agrega a tu caja y envía tu pedido por WhatsApp. ¡Así de fácil!
             </p>
           </div>
@@ -174,6 +181,7 @@ function Catalog() {
                 >
                   <img src="/brand/logo/isotipo_boxy.webp" alt="" className="size-9" />
                   Todos
+                  <ChipCount n={catCounts.all ?? 0} active={!search.cat} />
                 </Link>
               </li>
               {categories.map((c) => (
@@ -183,7 +191,7 @@ function Catalog() {
                     search={(prev) => ({ ...prev, cat: c.id })}
                     replace
                     resetScroll={false}
-                    className={chipClass(search.cat === c.id)}
+                    className={cn(chipClass(search.cat === c.id), !catCounts[c.id] && search.cat !== c.id && 'opacity-60')}
                     aria-current={search.cat === c.id ? 'true' : undefined}
                     data-testid={`cat-${c.id}`}
                   >
@@ -191,14 +199,15 @@ function Catalog() {
                       <img src={c.mascot} alt="" className="h-10 w-auto translate-y-1" />
                     </span>
                     {c.short}
+                    <ChipCount n={catCounts[c.id] ?? 0} active={search.cat === c.id} />
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
 
-          {/* Buscador, edad y orden */}
-          <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(320px,1fr)_auto] xl:items-center">
+          {/* Buscador y orden */}
+          <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(320px,1fr)_auto] xl:items-center">
             <label className="relative block">
               <span className="sr-only">Buscar juguetes</span>
               <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-tinta/60" aria-hidden />
@@ -207,8 +216,8 @@ function Catalog() {
                 maxLength={60}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Busca un juguete: dino, peluche, robot…"
-                className="h-14 w-full rounded-full border-[3px] border-tinta bg-white text-tinta pr-12 pl-12 text-lg shadow-[0_4px_0_0_#151837] outline-none placeholder:text-tinta/45 focus-visible:ring-4 focus-visible:ring-pelota/40"
+                placeholder="Busca: patineta, cocina, dron…"
+                className="h-13 w-full appearance-none rounded-full border-[3px] border-tinta bg-white pr-12 pl-12 text-lg text-tinta shadow-[0_4px_0_0_#151837] outline-none placeholder:text-tinta/55 focus-visible:ring-4 focus-visible:ring-amarillo/60 md:h-14 [&::-webkit-search-cancel-button]:appearance-none"
                 data-testid="catalog-search"
               />
               {query && (
@@ -223,29 +232,35 @@ function Catalog() {
               )}
             </label>
 
-            <div className="flex flex-wrap items-center justify-between gap-4">
-            <div role="group" aria-label="Edad" className="flex flex-wrap gap-2">
-              {ageRanges.map((a) => (
-                <Link
-                  key={a.id}
-                  to="/catalogo"
-                  search={(prev) => ({ ...prev, edad: prev.edad === a.id ? undefined : a.id })}
-                  replace
-                  resetScroll={false}
-                  activeOptions={{ explicitUndefined: true }}
-                  aria-current={search.edad === a.id ? 'true' : undefined}
-                  className={cn(
-                    'rounded-full border-[3px] border-tinta px-4 py-2 text-base font-semibold transition-[background-color,translate] duration-200 hover:-translate-y-0.5',
-                    search.edad === a.id ? 'bg-amarillo text-tinta' : 'bg-white text-tinta',
-                  )}
-                >
-                  {a.label}
-                </Link>
-              ))}
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 xl:justify-end">
+            <div role="group" aria-label="Precio" className="-mx-4 flex max-w-[calc(100%+2rem)] gap-2 md:max-w-full overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0" data-lenis-prevent-wheel>
+              {priceRanges.map((r) => {
+                const active = search.precio === r.id
+                const n = priceCounts[r.id] ?? 0
+                return (
+                  <Link
+                    key={r.id}
+                    to="/catalogo"
+                    search={(prev) => ({ ...prev, precio: prev.precio === r.id ? undefined : r.id })}
+                    replace
+                    resetScroll={false}
+                    activeOptions={{ explicitUndefined: true }}
+                    aria-current={active ? 'true' : undefined}
+                    data-testid={`precio-${r.id}`}
+                    className={cn(
+                      'inline-flex shrink-0 items-center gap-1.5 rounded-full border-[3px] border-tinta px-3.5 py-1.5 text-[15px] font-semibold whitespace-nowrap text-tinta transition-[background-color,translate] duration-200 hover:-translate-y-0.5',
+                      active ? 'bg-amarillo' : 'bg-white',
+                      !n && !active && 'opacity-60',
+                    )}
+                  >
+                    {r.label}
+                    <span className="text-sm text-tinta/70 tabular-nums">({n})</span>
+                  </Link>
+                )
+              })}
             </div>
-
             <label className="flex items-center gap-2">
-              <span className="text-base font-semibold whitespace-nowrap">Ordenar:</span>
+              <span className="text-base font-semibold whitespace-nowrap text-white">Ordenar:</span>
               <select
                 value={search.orden ?? 'destacados'}
                 onChange={(e) =>
@@ -258,7 +273,7 @@ function Catalog() {
                     resetScroll: false,
                   })
                 }
-                className="h-12 rounded-full border-[3px] border-tinta bg-white text-tinta px-4 text-base font-semibold shadow-[0_3px_0_0_#151837]"
+                className="h-11 rounded-full border-[3px] border-tinta bg-white px-4 text-base font-semibold text-tinta shadow-[0_3px_0_0_#151837] md:h-12"
                 data-testid="catalog-sort"
               >
                 {sortOptions.map((o) => (
@@ -275,18 +290,18 @@ function Catalog() {
           {activeCategory && (
             <div
               key={activeCategory.id}
-              className="mt-8 flex items-center gap-4 rounded-[24px] border-[3px] border-tinta p-4 shadow-[0_6px_0_0_#151837] animate-in fade-in slide-in-from-left-4 md:p-5"
+              className="mt-6 flex items-center gap-3 rounded-[24px] border-[3px] border-tinta px-3 py-2 shadow-[0_6px_0_0_#151837] animate-in fade-in slide-in-from-left-4 md:mt-8 md:gap-4 md:p-5"
               style={{ backgroundColor: activeCategory.color }}
             >
-              <img src={activeCategory.mascot} alt={activeCategory.mascotName} className="h-20 w-auto animate-wiggle md:h-24" />
-              <div className={activeCategory.id === 'aire-libre' ? 'text-tinta' : 'text-white'}>
-                <h2 className="font-display text-2xl md:text-3xl">{activeCategory.name}</h2>
-                <p className="text-base font-medium md:text-lg">{activeCategory.blurb}</p>
+              <img src={activeCategory.mascot} alt={activeCategory.mascotName} className="h-14 w-auto animate-wiggle md:h-24" />
+              <div className={activeCategory.textDark ? 'text-tinta' : 'text-white'}>
+                <h2 className="font-display text-xl md:text-3xl">{activeCategory.name}</h2>
+                <p className="text-sm font-medium md:text-lg">{activeCategory.blurb}</p>
               </div>
             </div>
           )}
 
-          <div className="mt-8 flex items-center justify-between gap-4">
+          <div className="mt-5 flex items-center justify-between gap-4 md:mt-8">
             <p className="text-lg font-semibold" aria-live="polite" data-testid="results-count">
               {results.length} juguete{results.length === 1 ? '' : 's'}
             </p>
@@ -296,7 +311,7 @@ function Catalog() {
                 onClick={() =>
                   void navigate({ search: (prev) => ({ orden: prev.orden }), replace: true, resetScroll: false })
                 }
-                className="min-h-11 rounded-full px-3 py-1 text-base font-semibold text-amarillo underline-offset-4 hover:underline"
+                className="min-h-11 rounded-full px-3 py-1 text-base font-semibold text-white underline underline-offset-4 hover:text-amarillo"
               >
                 Limpiar filtros
               </button>
@@ -307,16 +322,39 @@ function Catalog() {
             <div className="mt-10 flex flex-col items-center gap-4 text-center">
               <img src="/brand/boxy/sorprendido.webp" alt="" className="h-40 w-auto animate-float" />
               <p className="font-display text-3xl text-amarillo">¡Uy! No encontramos ese juguete</p>
-              <p className="max-w-md text-lg text-white/85">Prueba con otra palabra o escríbenos: si no lo tenemos, te ayudamos a encontrarlo.</p>
-              <Link to="/catalogo" className="btn-toy h-14 px-7 text-lg">
-                Ver todos los juguetes
-              </Link>
+              <p className="max-w-md text-lg text-white">Prueba con otra palabra o escríbenos: si no lo tenemos, te ayudamos a encontrarlo.</p>
+              <div className="flex flex-wrap justify-center gap-3">
+                {search.q && (
+                  <a
+                    href={whatsappUrl(buildSearchQuestion(search.q))}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-toy h-14 px-6 text-lg"
+                    data-variant="whatsapp"
+                  >
+                    <WhatsAppIcon className="size-5" /> Pregúntanos por WhatsApp
+                  </a>
+                )}
+                <Link to="/catalogo" className="btn-toy h-14 px-7 text-lg">
+                  Ver todos los juguetes
+                </Link>
+              </div>
+              <div className="mt-10 w-full text-left">
+                <h2 className="mb-5 font-display text-3xl text-white">Los favoritos de Boxy</h2>
+                <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+                  {featuredProducts.slice(0, 4).map((p, i) => (
+                    <li key={p.id} className="flex">
+                      <ProductCard product={p} index={i} className="w-full" />
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           ) : (
-            <ul key={filterKey} className="mt-6 grid grid-cols-1 gap-6 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-testid="product-grid">
+            <ul key={filterKey} className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:mt-6 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4" data-testid="product-grid">
               {results.map((p, i) => (
                 <li key={p.id} className="flex">
-                  <ProductCard product={p} index={i} className="w-full" />
+                  <ProductCard product={p} index={i} eager={i < 4} hideCategory={!!search.cat} className="w-full" />
                 </li>
               ))}
             </ul>
@@ -327,9 +365,15 @@ function Catalog() {
   )
 }
 
+function ChipCount({ n, active }: { n: number; active: boolean }) {
+  return (
+    <span className={cn('rounded-full px-2 py-0.5 text-sm tabular-nums', active ? 'bg-tinta text-amarillo' : 'bg-tinta/10 text-tinta')}>{n}</span>
+  )
+}
+
 function chipClass(active: boolean) {
   return cn(
-    'flex items-center gap-2 rounded-full border-[3px] border-tinta py-1 text-tinta pr-5 pl-1 text-base font-semibold whitespace-nowrap shadow-[0_4px_0_0_#151837] transition-[background-color,translate,box-shadow] duration-300 ease-[var(--ease-bounce)] hover:-translate-y-1 hover:shadow-[0_6px_0_0_#151837]',
+    'flex items-center gap-2 rounded-full border-[3px] border-tinta py-1 text-tinta pr-2 pl-1 text-base font-semibold whitespace-nowrap shadow-[0_4px_0_0_#151837] transition-[background-color,translate,box-shadow] duration-300 ease-[var(--ease-bounce)] hover:-translate-y-1 hover:shadow-[0_6px_0_0_#151837]',
     active ? 'bg-amarillo' : 'bg-white',
   )
 }

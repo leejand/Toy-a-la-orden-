@@ -27,7 +27,13 @@ export function FloatingCart() {
   const className = cn('btn-toy h-12 pr-5 pl-4 text-base shadow-[0_6px_0_0_#151837] md:h-14 md:pr-6 md:text-lg')
 
   return (
-    <div className="pointer-events-none fixed right-4 bottom-4 z-40 md:right-6 md:bottom-6">
+    <div
+      className={cn(
+        'pointer-events-none fixed right-4 bottom-4 z-40 md:right-6 md:bottom-6',
+        // En la ficha móvil la barra de compra ocupa ese lugar (el carrito sigue en el header)
+        pathname.startsWith('/catalogo/') && 'max-md:hidden',
+      )}
+    >
       <div className="pointer-events-auto">
         {hasItems ? (
           <button type="button" onClick={() => cart.open()} className={className} data-variant="rojo" data-testid="floating-cart">

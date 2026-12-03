@@ -102,6 +102,15 @@ export function Footer() {
                 <WhatsAppIcon className="size-5" />
                 {site.whatsappDisplay}
               </a>
+              <a
+                href={whatsappUrl(greetingMessage, site.whatsappAltNumber)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-line text-sm"
+              >
+                <WhatsAppIcon className="size-5" />
+                {site.whatsappAltDisplay}
+              </a>
               <a href={site.instagram} target="_blank" rel="noopener noreferrer" className="btn-line text-sm">
                 <InstagramIcon className="size-5" />
                 {site.instagramHandle}

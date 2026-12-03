@@ -17,7 +17,7 @@ test.describe('Móvil', () => {
     await expect(menu).toBeVisible()
     const close = page.getByRole('button', { name: 'Cerrar menú' })
     await expect(close).toHaveAttribute('aria-expanded', 'true')
-    await expect(menu.getByRole('link')).toHaveCount(4)
+    await expect(menu.getByRole('link')).toHaveCount(3)
 
     await close.click()
     await expect(menu).toBeHidden()
@@ -32,19 +32,13 @@ test.describe('Móvil', () => {
     await menu.getByRole('link', { name: 'Catálogo' }).click()
     await expect(page).toHaveURL(/\/catalogo$/)
     await expect(menu).toBeHidden()
-    await expect(page.getByTestId('results-count')).toHaveText('19 juguetes')
+    await expect(page.getByTestId('results-count')).toHaveText('57 juguetes')
 
     await page.getByRole('button', { name: 'Abrir menú' }).click()
     await menu.getByRole('link', { name: 'Cómo pedir' }).click()
     await expect(page).toHaveURL(/\/#como-pedir$/)
     await expect(menu).toBeHidden()
     await expect(page.locator('#como-pedir')).toBeInViewport()
-
-    await page.evaluate(() => window.scrollTo(0, 0))
-    await page.getByRole('button', { name: 'Abrir menú' }).click()
-    await menu.getByRole('link', { name: 'La pandilla' }).click()
-    await expect(page).toHaveURL(/\/#pandilla$/)
-    await expect(page.locator('#pandilla')).toBeInViewport()
   })
 
   test('el botón flotante del pedido aparece tras agregar', async ({ page }) => {
@@ -67,7 +61,7 @@ test.describe('Móvil', () => {
   })
 
   test('el catálogo y el carrito no desbordan en horizontal', async ({ page }) => {
-    for (const url of ['/catalogo', '/catalogo/dino-rex-rugidor', '/carrito']) {
+    for (const url of ['/catalogo', '/catalogo/tren-de-navidad', '/catalogo/mascotas-interactivas-jerito', '/carrito']) {
       await gotoApp(page, url)
       const { sw, cw } = await page.evaluate(() => ({
         sw: document.documentElement.scrollWidth,

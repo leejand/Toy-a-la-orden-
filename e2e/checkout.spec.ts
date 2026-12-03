@@ -1,4 +1,4 @@
-import { test, expect, gotoApp, seedCart, readCartStorage, expectPrice, norm, cop, CART_KEY } from './fixtures'
+import { test, expect, gotoApp, seedCart, readCartStorage, expectPrice, norm, cop, CART_KEY, openCartDrawer } from './fixtures'
 
 const decodeText = (url: string) => new URL(url).searchParams.get('text') ?? ''
 
@@ -13,21 +13,21 @@ test.describe('Checkout /carrito', () => {
 
   test('lista las líneas sembradas y su total', async ({ page }) => {
     await seedCart(page, [
-      { id: 'p01', qty: 2 },
-      { id: 'p10', qty: 1 },
+      { id: 'cactus-bailarin', qty: 2 },
+      { id: 'tren-de-navidad', qty: 1 },
     ])
     await gotoApp(page, '/carrito')
     await expect(page.getByTestId('cart-page-line')).toHaveCount(2)
-    await expectPrice(page.getByTestId('cart-page-total'), 2 * 69_900 + 99_900)
+    await expectPrice(page.getByTestId('cart-page-total'), 2 * 25_000 + 150_000)
     await expect(page.getByTestId('cart-count')).toHaveText('3')
 
-    await page.getByRole('button', { name: 'Quitar Dino Rex Rugidor del pedido' }).click()
+    await page.getByRole('button', { name: 'Quitar Tren de Navidad del pedido' }).click()
     await expect(page.getByTestId('cart-page-line')).toHaveCount(1)
-    await expectPrice(page.getByTestId('cart-page-total'), 139_800)
+    await expectPrice(page.getByTestId('cart-page-total'), 50_000)
   })
 
   test('valida nombre y dirección; "Recoger en tienda" quita la dirección obligatoria', async ({ page, whatsappUrls }) => {
-    await seedCart(page, [{ id: 'p01', qty: 1 }])
+    await seedCart(page, [{ id: 'cactus-bailarin', qty: 1 }])
     await gotoApp(page, '/carrito')
     const form = page.getByTestId('checkout-form')
 
@@ -63,11 +63,11 @@ test.describe('Checkout /carrito', () => {
 
   test('envío válido a domicilio abre WhatsApp con el mensaje correcto', async ({ page, context, whatsappUrls }) => {
     await seedCart(page, [
-      { id: 'p01', qty: 2 },
-      { id: 'p13', qty: 1 },
+      { id: 'cactus-bailarin', qty: 2 },
+      { id: 'video-walkie-talkie', qty: 1 },
     ])
     await gotoApp(page, '/carrito')
-    const total = 2 * 69_900 + 149_900 // 289.700
+    const total = 2 * 25_000 + 90_000 // 140.000
 
     await page.locator('#name').fill('Laura Gómez')
     await page.locator('#phone').fill('300 123 4567')
@@ -85,15 +85,15 @@ test.describe('Checkout /carrito', () => {
 
     await expect(page.getByTestId('order-ready')).toBeVisible()
     const href = (await page.getByTestId('whatsapp-link').getAttribute('href')) ?? ''
-    expect(href).toMatch(/^https:\/\/wa\.me\/573000000000\?text=/)
+    expect(href).toMatch(/^https:\/\/wa\.me\/573143494227\?text=/)
     expect(whatsappUrls[0]).toBe(href)
 
     const text = norm(decodeText(href))
-    expect(text).toContain('Osito Abrazos × 2')
-    expect(text).toContain(`Osito Abrazos × 2 — ${norm(cop(139_800))}`)
-    expect(text).toContain('Robot Programable Bip × 1')
+    expect(text).toContain('Cactus bailarín × 2')
+    expect(text).toContain(`Cactus bailarín × 2 — ${norm(cop(50_000))}`)
+    expect(text).toContain('Video walkie talkie × 1')
     expect(text).toContain(`Total: ${norm(cop(total))}`)
-    expect(norm(cop(total))).toBe('$ 289.700')
+    expect(norm(cop(total))).toBe('$ 140.000')
     expect(text).toContain('Nombre: Laura Gómez')
     expect(text).toContain('Teléfono: 300 123 4567')
     expect(text).toContain('Entrega: Domicilio')
@@ -106,7 +106,7 @@ test.describe('Checkout /carrito', () => {
   })
 
   test('"Ya lo envié, vaciar mi caja" vacía el carrito', async ({ page }) => {
-    await seedCart(page, [{ id: 'p10', qty: 1 }])
+    await seedCart(page, [{ id: 'tren-de-navidad', qty: 1 }])
     await gotoApp(page, '/carrito')
     await page.locator('#name').fill('Pedro')
     await page.getByText('Recoger en tienda').click()
@@ -120,7 +120,7 @@ test.describe('Checkout /carrito', () => {
   })
 
   test('"Editar pedido" vuelve al formulario y recuerda los datos del cliente', async ({ page }) => {
-    await seedCart(page, [{ id: 'p10', qty: 1 }])
+    await seedCart(page, [{ id: 'tren-de-navidad', qty: 1 }])
     await gotoApp(page, '/carrito')
     await page.locator('#name').fill('Marta')
     await page.locator('#address').fill('Carrera 7 # 72-10')
@@ -135,29 +135,68 @@ test.describe('Checkout /carrito', () => {
   })
 
   test('el carrito persiste al recargar', async ({ page }) => {
-    await seedCart(page, [{ id: 'p01', qty: 1 }])
+    await seedCart(page, [{ id: 'cactus-bailarin', qty: 1 }])
     await gotoApp(page, '/carrito')
-    await page.getByRole('button', { name: 'Agregar uno más de Osito Abrazos' }).click()
+    await page.getByRole('button', { name: 'Agregar uno más de Cactus bailarín' }).click()
     await expect(page.getByTestId('cart-page-line').locator('output')).toHaveText('2')
-    await expectPrice(page.getByTestId('cart-page-total'), 139_800)
+    await expectPrice(page.getByTestId('cart-page-total'), 50_000)
 
     await page.reload()
     await expect(page.getByTestId('cart-page-line')).toHaveCount(1)
     await expect(page.getByTestId('cart-page-line').locator('output')).toHaveText('2')
-    await expectPrice(page.getByTestId('cart-page-total'), 139_800)
+    await expectPrice(page.getByTestId('cart-page-total'), 50_000)
     await expect(page.getByTestId('cart-count')).toHaveText('2')
-    expect(await readCartStorage(page)).toEqual([{ id: 'p01', qty: 2 }])
+    expect(await readCartStorage(page)).toEqual([{ id: 'cactus-bailarin', qty: 2 }])
   })
 
   test('datos corruptos en localStorage se sanean', async ({ page }) => {
     await page.addInitScript((key) => {
       window.localStorage.setItem(
         key,
-        JSON.stringify([{ id: 'p01', qty: 99 }, { id: 'nope', qty: 1 }, { id: 'p10', qty: -3 }, { id: 'p01', qty: 1 }, 'x']),
+        JSON.stringify([{ id: 'cactus-bailarin', qty: 99 }, { id: 'nope', qty: 1 }, { id: 'tren-de-navidad', qty: -3 }, { id: 'cactus-bailarin', qty: 1 }, 'x']),
       )
     }, CART_KEY)
     await gotoApp(page, '/carrito')
     await expect(page.getByTestId('cart-page-line')).toHaveCount(1)
     await expect(page.getByTestId('cart-page-line').locator('output')).toHaveText('20')
+  })
+
+  test('el mensaje de WhatsApp incluye el modelo elegido', async ({ page }) => {
+    await seedCart(page, [{ id: 'pulpo-bailarin', qty: 2, variant: 'Café' }])
+    await gotoApp(page, '/carrito')
+    await expect(page.getByTestId('cart-page-line')).toContainText('Color: Café')
+    const sheet = await openCartDrawer(page)
+    const href = (await sheet.getByRole('link', { name: /Pedir rápido por WhatsApp/ }).getAttribute('href')) ?? ''
+    expect(decodeURIComponent(href)).toContain('Pulpo bailarín (Café) × 2')
+  })
+  test('"¿Le sumamos algo?" sugiere juguetes y los agrega con un toque', async ({ page }) => {
+    await seedCart(page, [{ id: 'rifle-francotirador', qty: 1 }])
+    await gotoApp(page, '/carrito')
+    const upsells = page.getByTestId('upsells')
+    await expect(upsells.getByRole('heading', { name: '¿Le sumamos algo?' })).toBeVisible()
+    await expect(upsells.getByTestId('upsell-item')).toHaveCount(4)
+    // Primero completa el tema: otro juguete de hidrogel (y nunca uno con modelo a elegir)
+    await expect(upsells.getByTestId('upsell-item').first()).toContainText(/AK47|M416|G36|Pistola|Disparo/)
+
+    const first = upsells.getByTestId('upsell-item').first()
+    const name = norm(await first.locator('p').first().textContent())
+    await first.getByTestId('upsell-add').click()
+    await expect(page.getByTestId('cart-page-line')).toHaveCount(2)
+    await expect(page.getByTestId('cart-page-line').filter({ hasText: name })).toHaveCount(1)
+    await expect(page.getByTestId('cart-count')).toHaveText('2')
+    // Lo que ya está en la caja deja de sugerirse
+    await expect(upsells.getByTestId('upsell-item').filter({ hasText: name })).toHaveCount(0)
+    await expect(upsells.getByTestId('upsell-item')).toHaveCount(4)
+    expect(await readCartStorage(page)).toHaveLength(2)
+  })
+
+  test('el cajón del pedido también sugiere juguetes para sumar', async ({ page }) => {
+    await seedCart(page, [{ id: 'cactus-bailarin', qty: 1 }])
+    await gotoApp(page, '/')
+    const sheet = await openCartDrawer(page)
+    await expect(sheet.getByTestId('upsell-item')).toHaveCount(3)
+    await sheet.getByTestId('upsell-add').first().click()
+    await expect(sheet.getByTestId('cart-line')).toHaveCount(2)
+    await expect(page.getByTestId('cart-count')).toHaveText('2')
   })
 })

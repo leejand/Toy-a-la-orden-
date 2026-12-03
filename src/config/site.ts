@@ -1,9 +1,14 @@
 /**
  * Datos de contacto y configuración general de la tienda.
- * ⚠️ Reemplaza los valores marcados con [ ] por los datos reales.
+ * Datos tomados del LEEME del catálogo (diciembre 2026).
  */
 export const site = {
   name: 'Toy a la Orden',
+  /**
+   * Dominio público (sin / final), ej. 'https://toyalaorden.com'. Hace falta para que la vista previa
+   * al compartir por WhatsApp muestre la foto (og:image necesita URL absoluta). Variable VITE_SITE_URL.
+   */
+  url: ((import.meta.env.VITE_SITE_URL as string | undefined) ?? '').replace(/\/+$/, ''),
   slogan: '¡Tu juguete favorito, a la orden!',
   city: 'Bogotá',
   description:
@@ -13,13 +18,19 @@ export const site = {
    * Ej: Colombia (57) + celular 300 123 4567 → '573001234567'
    * Se puede sobreescribir con la variable de entorno VITE_WHATSAPP_NUMBER.
    */
-  whatsappNumber: (import.meta.env.VITE_WHATSAPP_NUMBER as string | undefined) || '573000000000',
-  whatsappDisplay: '+57 300 000 0000',
-  address: '[Dirección de la tienda], Bogotá',
+  whatsappNumber: (import.meta.env.VITE_WHATSAPP_NUMBER as string | undefined) || '573143494227',
+  whatsappDisplay: '+57 314 349 4227',
+  /** Segundo número de contacto (solo se muestra, no recibe los pedidos del carrito) */
+  whatsappAltNumber: '573153930742',
+  whatsappAltDisplay: '+57 315 393 0742',
+  address: 'Cra 19D #64-73 Sur, Bogotá',
   hours: 'Lun a Sáb · 9:00 a.m. – 7:00 p.m. · Dom 10:00 a.m. – 4:00 p.m.',
-  instagram: 'https://instagram.com/',
-  instagramHandle: '@[usuario]',
+  instagram: 'https://www.instagram.com/toy_alaorden/',
+  instagramHandle: '@toy_alaorden',
   delivery: 'Domicilios en Bogotá',
 } as const
 
 export type Site = typeof site
+
+/** Convierte una ruta en URL absoluta si hay dominio configurado */
+export const absoluteUrl = (path: string) => (site.url ? new URL(path, `${site.url}/`).href : path)

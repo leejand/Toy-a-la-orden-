@@ -9,7 +9,7 @@ import { Footer } from '@/components/layout/footer'
 import { CartSheet } from '@/components/shop/cart-sheet'
 import { FloatingCart } from '@/components/shop/floating-cart'
 import { Toaster } from '@/components/ui/sonner'
-import { site } from '@/config/site'
+import { absoluteUrl, site } from '@/config/site'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -22,7 +22,7 @@ export const Route = createRootRoute({
       { property: 'og:type', content: 'website' },
       { property: 'og:title', content: `${site.name} · ${site.slogan}` },
       { property: 'og:description', content: site.description },
-      { property: 'og:image', content: '/og.jpg' },
+      { property: 'og:image', content: absoluteUrl('/og.jpg') },
       { property: 'og:locale', content: 'es_CO' },
       { name: 'twitter:card', content: 'summary_large_image' },
     ],

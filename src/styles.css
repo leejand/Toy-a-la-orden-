@@ -172,26 +172,6 @@
     background-image: url('/brand/patterns/patron_morado.svg');
     background-size: 240px 240px;
   }
-  .bg-confeti-claro {
-    background-color: var(--color-crema);
-    background-image: url('/brand/patterns/patron_claro.svg');
-    background-size: 240px 240px;
-  }
-  /* Variantes suaves para zonas con mucho texto (el confeti no compite con la lectura) */
-  .bg-confeti-suave {
-    background-color: var(--color-morado);
-    background-image:
-      linear-gradient(rgb(84 3 144 / 0.72), rgb(84 3 144 / 0.72)),
-      url('/brand/patterns/patron_morado.svg');
-    background-size: auto, 240px 240px;
-  }
-  .bg-confeti-claro-suave {
-    background-color: var(--color-crema);
-    background-image:
-      linear-gradient(rgb(252 243 230 / 0.7), rgb(252 243 230 / 0.7)),
-      url('/brand/patterns/patron_claro.svg');
-    background-size: auto, 240px 240px;
-  }
 
   /* Titulares estilo logo: relleno amarillo, contorno y volumen azul */
   .title-logo {
@@ -213,17 +193,6 @@
     text-shadow: 0 0.08em 0 var(--color-azul);
   }
 
-  /* Banderín rojo inclinado con letra amarilla */
-  .banderin {
-    display: inline-block;
-    font-family: var(--font-display);
-    color: var(--color-amarillo);
-    background: var(--color-rojo);
-    border: 3px solid var(--color-tinta);
-    box-shadow: var(--shadow-sticker-sm);
-    padding: 0.15em 0.6em;
-    transform: rotate(-3deg);
-  }
 
   .sticker-card {
     color: var(--color-tinta);

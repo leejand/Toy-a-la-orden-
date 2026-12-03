@@ -14,8 +14,8 @@ test.describe('Accesibilidad básica', () => {
   })
 
   test('todas las imágenes tienen atributo alt', async ({ page }) => {
-    await seedCart(page, [{ id: 'p01', qty: 1 }])
-    for (const url of ['/', '/catalogo', '/catalogo/dino-rex-rugidor', '/carrito', '/no-existe']) {
+    await seedCart(page, [{ id: 'cactus-bailarin', qty: 1 }])
+    for (const url of ['/', '/catalogo', '/catalogo/tren-de-navidad', '/carrito', '/no-existe']) {
       await gotoApp(page, url)
       const missing = await page
         .locator('img:not([alt])')
@@ -44,7 +44,7 @@ test.describe('Accesibilidad básica', () => {
   })
 
   test('el cajón del pedido es un diálogo con foco atrapado que se cierra con Escape', async ({ page }) => {
-    await seedCart(page, [{ id: 'p10', qty: 1 }])
+    await seedCart(page, [{ id: 'tren-de-navidad', qty: 1 }])
     await gotoApp(page, '/')
     const opener = page.getByTestId('open-cart')
     await expect(opener).toHaveAccessibleName('Abrir mi pedido, 1 juguete')
@@ -63,7 +63,7 @@ test.describe('Accesibilidad básica', () => {
   // Ver src/components/shop/cart-sheet.tsx → en <SheetContent> usar onCloseAutoFocus para
   // enfocar el botón [data-testid=open-cart] (o guardar document.activeElement al abrir y restaurarlo).
   test('al cerrar el cajón el foco vuelve al botón que lo abrió', async ({ page }) => {
-    await seedCart(page, [{ id: 'p10', qty: 1 }])
+    await seedCart(page, [{ id: 'tren-de-navidad', qty: 1 }])
     await gotoApp(page, '/')
     const opener = page.getByTestId('open-cart')
     await opener.focus()
@@ -75,7 +75,7 @@ test.describe('Accesibilidad básica', () => {
   })
 
   test('los campos del formulario tienen etiqueta', async ({ page }) => {
-    await seedCart(page, [{ id: 'p10', qty: 1 }])
+    await seedCart(page, [{ id: 'tren-de-navidad', qty: 1 }])
     await gotoApp(page, '/carrito')
     await expect(page.getByLabel(/Nombre/)).toHaveAttribute('id', 'name')
     await expect(page.getByLabel(/Teléfono/)).toHaveAttribute('id', 'phone')

@@ -4,7 +4,8 @@ import { cn } from '@/lib/utils'
 /** Etiquetas del manual: "¡NUEVO!" banderín rojo, descuento en círculo amarillo, "TOP" morado */
 export function ProductBadge({ product, className }: { product: Product; className?: string }) {
   if (!product.badge) return null
-  if (product.badge === 'oferta' && product.oldPrice) {
+  if (product.badge === 'oferta') {
+    if (!product.oldPrice || product.oldPrice <= product.price) return null
     const pct = Math.round((1 - product.price / product.oldPrice) * 100)
     return (
       <span

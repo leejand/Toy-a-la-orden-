@@ -1,8 +1,17 @@
 import { useSyncExternalStore } from 'react'
 import { products, type Product } from '@/data/catalog'
 
-export type CartLine = { id: string; qty: number }
-export type CartItem = CartLine & { product: Product; lineTotal: number }
+/** `variant`: modelo/color elegido (solo en productos con `variants`) */
+export type CartLine = { id: string; qty: number; variant?: string }
+export type CartItem = CartLine & { key: string; product: Product; lineTotal: number; label: string }
+
+/** Una línea por producto + variante */
+export const lineKey = (id: string, variant?: string) => (variant ? `${id}::${variant}` : id)
+const keyOf = (l: CartLine) => lineKey(l.id, l.variant)
+const makeLine = (id: string, qty: number, variant?: string): CartLine => (variant ? { id, qty, variant } : { id, qty })
+
+/** Nombre del producto con su variante, ej. "Pulpo bailarín (Verde)" */
+export const itemLabel = (product: Product, variant?: string) => (variant ? `${product.name} (${variant})` : product.name)
 
 type CartState = { lines: CartLine[]; open: boolean; hydrated: boolean }
 
@@ -21,12 +30,16 @@ function sanitize(raw: unknown): CartLine[] {
   const lines: CartLine[] = []
   for (const l of raw) {
     if (!l || typeof l !== 'object') continue
-    const { id, qty } = l as Record<string, unknown>
-    if (typeof id !== 'string' || !productById.has(id) || seen.has(id)) continue
+    const { id, qty, variant } = l as Record<string, unknown>
+    if (typeof id !== 'string' || !productById.has(id)) continue
+    const options = productById.get(id)?.variants?.options ?? []
+    const v = typeof variant === 'string' && options.includes(variant) ? variant : undefined
+    const key = lineKey(id, v)
+    if (seen.has(key)) continue
     const n = Math.floor(Number(qty))
     if (!Number.isFinite(n) || n < 1) continue
-    seen.add(id)
-    lines.push({ id, qty: Math.min(n, MAX_QTY) })
+    seen.add(key)
+    lines.push(makeLine(id, Math.min(n, MAX_QTY), v))
   }
   return lines
 }
@@ -78,23 +91,27 @@ function subscribe(listener: () => void) {
 
 export const cart = {
   /** Agrega unidades y devuelve cuántas se agregaron realmente (respeta MAX_QTY) */
-  add(id: string, qty = 1): number {
-    if (!productById.has(id)) return 0
-    const before = state.lines.find((l) => l.id === id)?.qty ?? 0
-    const existing = state.lines.find((l) => l.id === id)
+  add(id: string, qty = 1, variant?: string): number {
+    const product = productById.get(id)
+    if (!product) return 0
+    const v = variant && product.variants?.options.includes(variant) ? variant : undefined
+    const key = lineKey(id, v)
+    const existing = state.lines.find((l) => keyOf(l) === key)
+    const before = existing?.qty ?? 0
     const lines = existing
-      ? state.lines.map((l) => (l.id === id ? { ...l, qty: Math.min(l.qty + qty, MAX_QTY) } : l))
-      : [...state.lines, { id, qty: Math.min(Math.max(1, qty), MAX_QTY) }]
+      ? state.lines.map((l) => (keyOf(l) === key ? { ...l, qty: Math.min(l.qty + qty, MAX_QTY) } : l))
+      : [...state.lines, makeLine(id, Math.min(Math.max(1, qty), MAX_QTY), v)]
     set({ lines })
-    return (lines.find((l) => l.id === id)?.qty ?? 0) - before
+    return (lines.find((l) => keyOf(l) === key)?.qty ?? 0) - before
   },
-  setQty(id: string, qty: number) {
+  /** `key` = lineKey(id, variant) (para productos sin variante es el id) */
+  setQty(key: string, qty: number) {
     const n = Math.floor(qty)
-    if (n < 1) return cart.remove(id)
-    set({ lines: state.lines.map((l) => (l.id === id ? { ...l, qty: Math.min(n, MAX_QTY) } : l)) })
+    if (n < 1) return cart.remove(key)
+    set({ lines: state.lines.map((l) => (keyOf(l) === key ? { ...l, qty: Math.min(n, MAX_QTY) } : l)) })
   },
-  remove(id: string) {
-    set({ lines: state.lines.filter((l) => l.id !== id) })
+  remove(key: string) {
+    set({ lines: state.lines.filter((l) => keyOf(l) !== key) })
   },
   clear() {
     set({ lines: [] })
@@ -122,7 +139,7 @@ export function deriveCart(lines: CartLine[]) {
   const items: CartItem[] = []
   for (const l of lines) {
     const product = productById.get(l.id)
-    if (product) items.push({ ...l, product, lineTotal: product.price * l.qty })
+    if (product) items.push({ ...l, key: keyOf(l), product, lineTotal: product.price * l.qty, label: itemLabel(product, l.variant) })
   }
   const count = items.reduce((s, i) => s + i.qty, 0)
   const total = items.reduce((s, i) => s + i.lineTotal, 0)
@@ -132,4 +149,10 @@ export function deriveCart(lines: CartLine[]) {
 export function useCart() {
   const s = useCartState()
   return { ...deriveCart(s.lines), open: s.open, hydrated: s.hydrated }
+}
+
+/** Unidades de un producto en la caja (sumando todas sus variantes) */
+export function useQtyInCart(id: string) {
+  const s = useCartState()
+  return s.lines.reduce((n, l) => (l.id === id ? n + l.qty : n), 0)
 }

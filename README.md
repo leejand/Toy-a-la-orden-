@@ -33,32 +33,33 @@ Edita **`src/config/site.ts`**:
 | --- | --- |
 | `whatsappNumber` | Número que recibe los pedidos, **solo dígitos** con indicativo (ej. `573001234567`). También se puede definir con la variable de entorno `VITE_WHATSAPP_NUMBER` (ver `.env.example`). |
 | `whatsappDisplay` | Cómo se muestra el número en el pie de página. |
-| `address`, `hours`, `instagram`, `instagramHandle`, `delivery` | Datos de contacto (los valores entre `[ ]` son de ejemplo). |
+| `whatsappAltNumber`, `whatsappAltDisplay` | Segundo WhatsApp (solo se muestra en el pie de página). |
+| `address`, `hours`, `instagram`, `instagramHandle`, `delivery` | Datos de contacto. Revisa `hours`: el horario sigue siendo de ejemplo. |
 
 ## Catálogo
 
-Todos los juguetes están en **`src/data/catalog.ts`** (`products`). Para agregar uno, copia un objeto y cambia sus datos:
+El catálogo real (57 productos, 7 categorías) sale del material **"Toy a la Orden - Pagina web"**:
 
-```ts
-{
-  id: 'p20',                       // único
-  slug: 'mi-juguete',              // URL: /catalogo/mi-juguete
-  name: 'Mi Juguete',
-  category: 'peluches',            // peluches | construccion | aventura | tecnologia | aire-libre | mesa
-  price: 59900,                    // en pesos, sin puntos
-  oldPrice: 79900,                 // opcional → muestra el descuento
-  ageMin: 3, ageMax: 8,
-  description: '…',
-  highlights: ['…', '…'],
-  art: 'teddy',                    // ilustración sticker de respaldo
-  bg: '#E1760A',                   // color de la tarjeta (paleta de marca)
-  image: '/productos/mi-juguete.webp', // opcional: foto real en /public/productos
-  badge: 'nuevo',                  // opcional: nuevo | oferta | top
-  featured: true,                  // opcional: aparece en "Elegidos por Boxy" (inicio)
-}
+| Qué | Dónde | Cómo se cambia |
+| --- | --- | --- |
+| Nombres, precios, orden y fotos | `catalogo-fuente/catalogo_productos.csv` + `catalogo-fuente/fotos/` | Edita el CSV o reemplaza fotos y corre `bun run catalog:import` |
+| Descripción, destacados, "Elegidos por Boxy" y etiquetas | `src/data/product-content.ts` | A mano (la clave es el slug del producto) |
+| Categorías (nombre, mascota, color) | `src/data/catalog.ts` | A mano |
+
+```bash
+bun run catalog:import   # valida el CSV, genera public/productos/<slug>/<n>-600|1200.webp y src/data/products.generated.ts
 ```
 
-Si un producto no tiene `image`, se muestra una ilustración en estilo sticker (`src/components/toy-art.tsx`). Ilustraciones disponibles: `teddy`, `bunny`, `unicorn`, `rattle`, `duck`, `blocks`, `puzzle`, `xylophone`, `train`, `dino`, `rocket`, `car`, `robot`, `gamepad`, `ball`, `kite`, `bucket`, `dice`, `drum`.
+- `catalogo-fuente/` es el zip descomprimido (no se publica, está en `.gitignore`).
+- El script es incremental: solo regenera las fotos que cambiaron. Si falta una foto o un precio está mal, se detiene y dice cuál.
+- `src/data/products.generated.ts` **no se edita a mano**.
+- Las fotos se muestran tal cual vienen editadas (fondo blanco y marca de agua): 600 px en tarjetas y 1200 px en la galería de la ficha.
+- `featured: true` en `product-content.ts` → aparece en "Elegidos por Boxy" (se muestran 8).
+- `badge`: `nuevo` | `oferta` | `top`. `oferta` solo se muestra si pones `oldPrice` (precio anterior real).
+- `variants`: modelo/color a elegir, ej. `{ label: 'Color', options: ['Verde', 'Rosado'] }`. El cliente debe escoger uno; cada opción es una línea distinta del pedido y llega en el mensaje de WhatsApp.
+- `keywords`: sinónimos para el buscador. Los sinónimos generales (patineta → scooter, carrito → carro…) están en `SYNONYMS` de `catalog.ts`.
+
+**Compartir por WhatsApp:** define `VITE_SITE_URL` (dominio público) para que la vista previa del enlace muestre la foto del producto.
 
 ## Cómo funciona el pedido por WhatsApp
 
@@ -75,7 +76,7 @@ src/
 ├─ routes/                 # páginas (TanStack Router file-based)
 │  ├─ __root.tsx           # documento, header, footer, carrito, transiciones
 │  ├─ index.tsx            # home
-│  ├─ catalogo.index.tsx   # catálogo con filtros en la URL (?cat=&edad=&q=&orden=)
+│  ├─ catalogo.index.tsx   # catálogo con filtros en la URL (?cat=&q=&orden=)
 │  ├─ catalogo.$slug.tsx   # detalle de producto
 │  └─ carrito.tsx          # pedido + formulario → WhatsApp
 ├─ components/
@@ -85,9 +86,10 @@ src/
 │  ├─ shop/                # tarjetas, carrito, botones
 │  └─ ui/                  # shadcn/ui
 ├─ config/site.ts          # datos de la tienda
-├─ data/catalog.ts         # categorías y productos
+├─ data/                  # catalog.ts (categorías + modelo), product-content.ts (textos), products.generated.ts
 ├─ lib/                    # carrito, WhatsApp, esquema del checkout, gsap
 └─ styles.css              # tokens de marca (Tailwind v4 @theme) y estilos sticker
+public/productos/          # fotos del catálogo (generadas por catalog:import)
 public/brand/              # logos, Boxy, la pandilla y patrones (del kit de marca, optimizados a WebP)
 ```
 

@@ -35,7 +35,7 @@ export const introSeenScript = `try{if(sessionStorage.getItem('${INTRO_SEEN_KEY}
 
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter()
-  const { lenis, lockScroll } = useSmoothScroll()
+  const { lenis } = useSmoothScroll()
   const curtain = useRef<HTMLDivElement>(null)
   const mascot = useRef<HTMLImageElement>(null)
   const label = useRef<HTMLParagraphElement>(null)
@@ -118,34 +118,15 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       }
       if (busy.current) return
       busy.current = true
-      const el = curtain.current
-      const reduced = prefersReducedMotion()
-      // Si la intro sigue corriendo, la terminamos antes de animar la cortina
+      // Si la intro sigue corriendo, la terminamos antes de navegar
       if (introTl.current) {
         introTl.current.progress(1)
         introTl.current = null
       }
+      // Cambio de vista instantáneo (sin cortina de transición)
       try {
-        if (el && !reduced) {
-          lockScroll('transition', true)
-          gsap.killTweensOf([el, mascot.current, label.current])
-          gsap.set(el, { yPercent: 100 })
-          gsap.set(label.current, { autoAlpha: 1, y: 0 })
-          gsap.set(mascot.current, { autoAlpha: 1, scale: 1 })
-          await gsap
-            .timeline()
-            .to(el, { yPercent: 0, duration: 0.42, ease: 'power3.inOut' })
-            .fromTo(
-              mascot.current,
-              { yPercent: 80, rotate: 10 },
-              { yPercent: 0, rotate: 0, duration: 0.45, ease: 'back.out(1.8)' },
-              '-=0.28',
-            )
-            .then()
-        }
         await router.navigate({ href })
         await new Promise((r) => requestAnimationFrame(() => r(null)))
-        lockScroll('transition', false)
         if (hash) scrollToHash(hash, true)
         else {
           lenis?.scrollTo(0, { immediate: true, force: true })
@@ -154,19 +135,10 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         ScrollTrigger.refresh()
         focusMain()
       } finally {
-        lockScroll('transition', false)
-        if (el && !reduced) {
-          await gsap
-            .timeline()
-            .to(mascot.current, { yPercent: -40, duration: 0.25, ease: 'power2.in' })
-            .to(el, { yPercent: -100, duration: 0.5, ease: 'power3.inOut' }, '-=0.15')
-            .set(el, { yPercent: 100 })
-            .then()
-        }
         busy.current = false
       }
     },
-    [lenis, lockScroll, router, scrollToHash],
+    [lenis, router, scrollToHash],
   )
 
   return (

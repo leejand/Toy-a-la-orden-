@@ -6,11 +6,11 @@ import { prefersReducedMotion, useSmoothScroll } from '@/components/fx/smooth-sc
 import { gsap } from '@/lib/gsap'
 import { cart, useCart } from '@/lib/cart'
 import { cn } from '@/lib/utils'
+import { HeaderSearch } from './header-search'
 
 const links = [
   { to: '/', label: 'Inicio', hash: undefined },
   { to: '/catalogo', label: 'Catálogo', hash: undefined },
-  { to: '/', label: 'La pandilla', hash: 'pandilla' },
   { to: '/', label: 'Cómo pedir', hash: 'como-pedir' },
 ] as const
 
@@ -112,7 +112,7 @@ export function Header() {
           className={cn(
             'flex items-center justify-between gap-3 rounded-full border-[3px] px-2 py-1.5 transition-all duration-300',
             solid
-              ? 'border-white/25 bg-pelota/85 backdrop-blur-md'
+              ? 'border-white/30 bg-pelota shadow-[0_6px_0_0_rgba(21,24,55,0.25)]'
               : 'border-transparent bg-transparent',
           )}
         >
@@ -146,6 +146,7 @@ export function Header() {
           </ul>
 
           <div className="flex items-center gap-2">
+            <HeaderSearch />
             <span ref={cartBump} className="inline-flex">
             <button
               type="button"

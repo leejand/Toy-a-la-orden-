@@ -1,10 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Hero } from '@/components/home/hero'
 import { RailBand } from '@/components/home/rail-band'
-import { IntroLines } from '@/components/home/intro-lines'
 import { Showcase } from '@/components/home/showcase'
 import { About } from '@/components/home/about'
-import { Pandilla } from '@/components/home/pandilla'
 import { HowToOrder } from '@/components/home/how-to-order'
 import { BoxyWalker } from '@/components/fx/boxy-walker'
 
@@ -26,14 +24,10 @@ function Home() {
     <>
       <Hero />
       <RailBand tone="amarillo" />
-      <IntroLines />
-      <Rule />
       <Showcase />
       <Rule />
       <About />
       <RailBand tone="rojo" reverse words={['Osito Miel', 'Bloqui', 'Dino Tito', 'Boxy', '¡A la orden!']} />
-      <Pandilla />
-      <Rule />
       <HowToOrder />
       <BoxyWalker />
     </>

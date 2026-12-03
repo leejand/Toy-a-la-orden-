@@ -35,7 +35,8 @@ test.describe('Con animaciones', () => {
     await expect(curtain).toHaveCSS('pointer-events', 'none')
   })
 
-  test('"Catálogo" muestra la cortina y aterriza en /catalogo con scroll arriba', async ({ page, isMobile }) => {
+  // La cortina solo sale en la primera carga: al cambiar de vista la navegación es instantánea.
+  test('"Catálogo" navega sin cortina y aterriza en /catalogo con scroll arriba', async ({ page, isMobile }) => {
     await page.goto('/')
     await expect.poll(() => curtainOffscreen(page), { timeout: 6_000 }).toBe(true)
 
@@ -46,17 +47,20 @@ test.describe('Con animaciones', () => {
     await revealHeader(page)
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
 
-    // Observa (en cada frame) si la cortina llega a cubrir la pantalla
-    const covered = page.waitForFunction(
-      () => {
+    // Registra (en cada frame) si la cortina llega a cubrir la pantalla durante la navegación
+    await page.evaluate(() => {
+      const w = window as unknown as { __curtainCovered?: boolean }
+      w.__curtainCovered = false
+      const check = () => {
         const el = document.querySelector('[data-testid="page-curtain"]')
-        if (!el) return false
-        const r = el.getBoundingClientRect()
-        return Math.abs(r.top) < 2 && getComputedStyle(el).visibility !== 'hidden'
-      },
-      null,
-      { polling: 'raf', timeout: 5_000 },
-    )
+        if (el) {
+          const r = el.getBoundingClientRect()
+          if (Math.abs(r.top) < 2 && r.bottom > window.innerHeight / 2 && getComputedStyle(el).visibility !== 'hidden') w.__curtainCovered = true
+        }
+        if (!location.pathname.startsWith('/catalogo')) requestAnimationFrame(check)
+      }
+      requestAnimationFrame(check)
+    })
 
     if (isMobile) {
       await page.getByRole('button', { name: 'Abrir menú' }).click()
@@ -65,11 +69,10 @@ test.describe('Con animaciones', () => {
       await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Catálogo' }).click()
     }
 
-    await covered
     await expect(page).toHaveURL(/\/catalogo$/)
-    await expect.poll(() => curtainOffscreen(page), { timeout: 5_000 }).toBe(true)
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5)
-    await expect(page.getByTestId('results-count')).toHaveText('19 juguetes')
+    await expect(page.getByTestId('results-count')).toHaveText('57 juguetes')
+    expect(await page.evaluate(() => (window as unknown as { __curtainCovered?: boolean }).__curtainCovered)).toBe(false)
   })
 
   test('agregar desde el inicio con scroll-reveal activo', async ({ page }) => {

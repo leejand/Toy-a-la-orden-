@@ -9,15 +9,9 @@ test.describe('Navegación (escritorio)', () => {
 
     await nav.getByRole('link', { name: 'Catálogo' }).click()
     await expect(page).toHaveURL(/\/catalogo$/)
-    await expect(page.getByTestId('results-count')).toHaveText('19 juguetes')
+    await expect(page.getByTestId('results-count')).toHaveText('57 juguetes')
     await expect(nav.getByRole('link', { name: 'Catálogo' })).toHaveAttribute('data-status', 'active')
 
-    await nav.getByRole('link', { name: 'La pandilla' }).click()
-    await expect(page).toHaveURL(/\/#pandilla$/)
-    await expect(page.locator('#pandilla')).toBeInViewport()
-
-    // El header se oculta al bajar; como haría un usuario, subimos un poco para que reaparezca
-    await revealHeader(page)
     await nav.getByRole('link', { name: 'Cómo pedir' }).click()
     await expect(page).toHaveURL(/\/#como-pedir$/)
     await expect(page.locator('#como-pedir')).toBeInViewport()
@@ -25,17 +19,6 @@ test.describe('Navegación (escritorio)', () => {
     await revealHeader(page)
     await nav.getByRole('link', { name: 'Inicio', exact: true }).click()
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5)
-  })
-
-  test('la tarjeta de la pandilla abre el catálogo filtrado', async ({ page }) => {
-    await gotoApp(page, '/')
-    const card = page.getByTestId('pandilla-card').first()
-    const href = (await card.getAttribute('href')) ?? ''
-    const cat = new URLSearchParams(href.split('?')[1]).get('cat')
-    await card.scrollIntoViewIfNeeded()
-    await card.click()
-    await expect(page).toHaveURL(new RegExp(`/catalogo\\?cat=${cat}$`))
-    await expect(page.getByTestId(`cat-${cat}`)).toHaveAttribute('aria-current', /^(true|page)$/)
   })
 
   test('el botón flotante lleva al catálogo y luego abre el pedido', async ({ page }) => {
@@ -54,5 +37,18 @@ test.describe('Navegación (escritorio)', () => {
     await expect(page.getByTestId('cart-sheet')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByTestId('cart-sheet')).toHaveCount(0)
+  })
+
+  test('el buscador del header sugiere juguetes y lleva al catálogo', async ({ page }) => {
+    await gotoApp(page, '/')
+    await page.getByTestId('open-search').click()
+    const input = page.getByTestId('header-search-input')
+    await expect(input).toBeFocused()
+    await input.fill('cocina')
+    const results = page.getByTestId('header-search-results').getByRole('link')
+    await expect(results).toHaveCount(3)
+    await input.press('Enter')
+    await expect(page).toHaveURL(/\/catalogo\?q=cocina$/)
+    await expect(page.getByTestId('results-count')).toHaveText('3 juguetes')
   })
 })

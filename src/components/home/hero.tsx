@@ -4,8 +4,7 @@ import { Clouds } from '@/components/fx/clouds'
 import { StarSticker, CrownSticker } from '@/components/fx/decor'
 import { onIntroDone } from '@/components/fx/page-transition'
 import { prefersReducedMotion } from '@/components/fx/smooth-scroll'
-
-const WORD = '¡A JUGAR!'
+import { BoxyRig } from '@/components/fx/boxy-rig'
 
 const topClouds = [
   { top: '14%', width: 'clamp(140px,16vw,260px)', opacity: 0.95 },
@@ -19,6 +18,17 @@ const bottomClouds = [
   { top: '90%', width: 'clamp(240px,28vw,440px)' },
 ]
 
+function ClimbArm({ side }: { side: 'l' | 'r' }) {
+  return (
+    <svg data-hero-arm={side} viewBox="0 0 1400 1591" aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible opacity-0">
+      <g fill="none" strokeLinecap="round">
+        <path data-arm-line={side} stroke="#0b0b12" />
+        <path data-arm-core={side} stroke="#26262f" />
+      </g>
+    </svg>
+  )
+}
+
 export function Hero() {
   const root = useRef<HTMLElement>(null)
 
@@ -26,14 +36,15 @@ export function Hero() {
     const el = root.current
     if (!el) return
     const reduced = prefersReducedMotion()
-    const letters = gsap.utils.toArray<HTMLElement>('[data-letter]', el)
-    let hoverReady = false
+    // El Boxy que camina (BoxyWalker) toma el relevo de este Boxy cuando el hero ya entró
+    const ready = () => void (el.dataset.boxyReady = '1')
     const ctx = gsap.context(() => {
       if (reduced) return
       // Estados iniciales (ocultos bajo la cortina de entrada)
-      gsap.set(letters, { yPercent: 140, rotate: () => gsap.utils.random(-35, 35) })
-      gsap.set('[data-hero-logo]', { yPercent: -160, rotate: -8 })
-      gsap.set('[data-hero-mascot]', { yPercent: 100 })
+      gsap.set('[data-hero-logo]', { yPercent: -70, scale: 0.6, rotate: -6, autoAlpha: 0 })
+      gsap.set('[data-hero-peek-head]', { yPercent: 30 })
+      gsap.set('[data-hero-peek-hands]', { yPercent: -8, autoAlpha: 0 })
+      gsap.set('[data-hero-peek-sparks]', { scale: 0.6, autoAlpha: 0 })
       gsap.set('[data-hero-clouds-bottom]', { yPercent: 60, autoAlpha: 0 })
       gsap.set('[data-hero-sticker]', { scale: 0 })
       gsap.set('[data-hero-tagline]', { y: 30, autoAlpha: 0 })
@@ -41,64 +52,35 @@ export function Hero() {
 
     const play = () => {
       if (reduced) {
-        hoverReady = true
+        ready()
         return
       }
       ctx.add(() => {
-        const tl = gsap.timeline()
-        tl.to('[data-hero-logo]', { yPercent: 0, rotate: 0, duration: 1.1, ease: 'elastic.out(0.9,0.6)' }, 0)
-          .to(letters, { yPercent: 0, rotate: 0, duration: 1.2, ease: 'elastic.out(0.8,0.5)', stagger: 0.05 }, 0.15)
+        gsap
+          .timeline()
+          .to('[data-hero-logo]', { yPercent: 0, scale: 1, rotate: 0, autoAlpha: 1, duration: 1.1, ease: 'elastic.out(0.9,0.6)' }, 0)
           .to('[data-hero-clouds-bottom]', { yPercent: 0, autoAlpha: 1, duration: 1.2, ease: 'power2.inOut' }, 0.2)
-          .to('[data-hero-mascot]', { yPercent: 0, duration: 1, ease: 'power3.out' }, 0.45)
+          // Boxy se asoma por detrás del logo y se agarra de las letras
+          .to('[data-hero-peek-head]', { yPercent: 0, duration: 0.8, ease: 'back.out(1.6)' }, 0.6)
+          .to('[data-hero-peek-hands]', { yPercent: 0, autoAlpha: 1, duration: 0.45, ease: 'back.out(2.5)' }, 0.95)
+          .to('[data-hero-peek-sparks]', { scale: 1, autoAlpha: 1, duration: 0.7, ease: 'elastic.out(1,0.5)' }, 1.05)
           .to('[data-hero-sticker]', { scale: 1, duration: 0.9, ease: 'elastic.out(1,0.5)', stagger: 0.08 }, 0.8)
           .to('[data-hero-tagline]', { y: 0, autoAlpha: 1, duration: 0.6, ease: 'power3.out' }, 1)
-          .add(() => {
-            hoverReady = true
-          })
-        // Boxy respira (idle)
-        gsap.to('[data-hero-mascot-inner]', {
-          y: -14,
-          rotate: 1.5,
-          duration: 1.8,
+          .add(ready)
+        // Boxy asomado se mece un poco (idle)
+        gsap.to('[data-hero-peek-head]', {
+          rotate: 2.5,
+          yPercent: -1,
+          transformOrigin: '50% 48%',
+          duration: 1.6,
           ease: 'sine.inOut',
           yoyo: true,
           repeat: -1,
           delay: 1.6,
         })
-        // Parallax al hacer scroll
-        gsap.to('[data-hero-word]', {
-          yPercent: -45,
-          ease: 'none',
-          scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true },
-        })
-        // Boxy se va caminando hacia la derecha mientras bajas (bamboleo de pasos)
-        gsap
-          .timeline({ scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: 0.6 } })
-          .to('[data-hero-mascot-scroll]', { xPercent: 85, yPercent: 12, ease: 'none', duration: 1 }, 0)
-          .to(
-            '[data-hero-mascot-scroll]',
-            { keyframes: { rotate: [0, -7, 6, -7, 6, -5, 0], y: [0, -26, 0, -26, 0, -26, 0] }, ease: 'none', duration: 1 },
-            0,
-          )
       })
     }
     const off = onIntroDone(play)
-
-    // Letras que saltan al pasar el mouse (o tocar)
-    const hit = (e: Event) => {
-      const letter = e.currentTarget as HTMLElement
-      if (!hoverReady || reduced || letter.dataset.animating) return
-      letter.dataset.animating = '1'
-      const dir = Math.random() < 0.5 ? -1 : 1
-      gsap
-        .timeline({ onComplete: () => delete letter.dataset.animating })
-        .to(letter, { yPercent: -gsap.utils.random(25, 70), scaleY: 1.18, rotate: dir * gsap.utils.random(6, 16), duration: 0.28, ease: 'power2.out' })
-        .to(letter, { yPercent: 0, scaleY: 1, rotate: 0, duration: 1.5, ease: 'elastic.out(1.1,0.3)' })
-    }
-    letters.forEach((l) => {
-      l.addEventListener('pointerenter', hit)
-      l.addEventListener('click', hit)
-    })
 
     // Parallax suave con el puntero (quickTo: un solo tween reutilizado por elemento)
     const movers = gsap.utils.toArray<HTMLElement>('[data-depth]', el).map((t) => ({
@@ -119,10 +101,7 @@ export function Hero() {
 
     return () => {
       off()
-      letters.forEach((l) => {
-        l.removeEventListener('pointerenter', hit)
-        l.removeEventListener('click', hit)
-      })
+      delete el.dataset.boxyReady
       el.removeEventListener('pointermove', onMove)
       gsap.killTweensOf(gsap.utils.toArray('[data-depth]', el))
       ctx.revert()
@@ -150,55 +129,62 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Logo */}
-      <div className="absolute inset-x-0 top-20 flex justify-center md:top-24">
-        <img
-          data-hero-logo
-          src="/brand/logo/logo_color_transparente.webp"
-          alt="Toy a la Orden"
-          width={800}
-          height={928}
-          fetchPriority="high"
-          className="w-[120px] drop-shadow-[0_8px_0_rgba(21,24,55,0.35)] md:w-[150px] lg:w-[170px]"
-        />
-      </div>
+      <h1 id="hero-title" className="sr-only">
+        Toy a la Orden: ¡tu juguete favorito, a la orden! Juguetería en Bogotá.
+      </h1>
 
-      {/* Palabra gigante */}
-      <div data-hero-word className="absolute inset-x-0 top-[38%] flex justify-center md:top-[34%]">
-        <h1 id="hero-title" className="sr-only">
-          Toy a la Orden: ¡tu juguete favorito, a la orden! Juguetería en Bogotá.
-        </h1>
-        <p
-          data-depth="0.25"
-          aria-hidden
-          className="title-logo flex text-[17vw] leading-none whitespace-nowrap select-none md:text-[13.5vw] xl:text-[12.5rem]"
-        >
-          {WORD.split('').map((ch, i) =>
-            ch === ' ' ? (
-              <span key={i} className="inline-block w-[0.28em]" />
-            ) : (
-              <span key={i} data-letter className="hero-letter cursor-default">
-                {ch}
-              </span>
-            ),
-          )}
-        </p>
-      </div>
-
-      {/* Boxy al frente */}
-      <div data-hero-mascot className="absolute inset-x-0 bottom-0 flex justify-center">
-        <div data-hero-mascot-scroll>
-        <div data-depth="0.5">
+      {/*
+        Logo grande con Boxy asomado (cabeza detrás de las letras y manos agarrando el borde).
+        Detrás del logo espera el Boxy articulado: al bajar, BoxyWalker anima la salida
+        (fx/boxy-climb: se empuja con los brazos, salta y queda de pie) y luego lo hace
+        saltar y seguir caminando por la página.
+        Todas las capas comparten el mismo lienzo (1400×1591; el logo ocupa la parte de abajo).
+      */}
+      <div className="absolute inset-x-0 top-[88px] bottom-[12%] flex items-center justify-center md:top-[100px]">
+        <div data-depth="0.3" className="relative aspect-[1400/1591] w-[min(88vw,720px,calc((88svh-96px)/1.14))]">
+          {/* Brazos de goma mientras se empuja: van del cuerpo a los guantes agarrados a las letras
+              (el derecho por detrás del cuerpo y el izquierdo por delante, como en el Boxy normal) */}
+          <ClimbArm side="r" />
+          <div data-hero-boxy className="pointer-events-none absolute bottom-[53.1%] left-[31%] w-[38%] opacity-0">
+            <BoxyRig />
+          </div>
+          <ClimbArm side="l" />
+          <div data-hero-peek-head-wrap className="pointer-events-none absolute inset-0">
+            <img data-hero-peek-head src="/brand/logo/peek/cabeza.webp" alt="" width={1400} height={1591} className="absolute inset-0 size-full" />
+          </div>
           <img
-            data-hero-mascot-inner
-            src="/brand/boxy/principal.webp"
-            alt="Boxy, la mascota de Toy a la Orden, saludando con el pulgar arriba"
-            width={600}
-            height={753}
+            data-hero-logo
+            src="/brand/logo/logo_texto.webp"
+            alt="Toy a la Orden"
+            width={1400}
+            height={891}
             fetchPriority="high"
-            className="h-[50svh] max-h-[560px] w-auto translate-y-[6%] drop-shadow-[0_14px_0_rgba(21,24,55,0.3)] md:h-[56svh]"
+            className="absolute inset-x-0 bottom-0 h-auto w-full drop-shadow-[0_10px_0_rgba(21,24,55,0.3)]"
           />
-        </div>
+          <img
+            data-hero-peek-sparks
+            src="/brand/logo/peek/destellos.webp"
+            alt=""
+            width={1400}
+            height={1591}
+            className="pointer-events-none absolute inset-0 size-full"
+          />
+          {/* Guantes agarrados a la T y a la Y (una misma imagen recortada en dos para moverlos por separado) */}
+          <div data-hero-peek-hands-wrap className="pointer-events-none absolute inset-0">
+            <div data-hero-glove="l" className="absolute inset-0 [clip-path:inset(0_50%_0_0)]">
+              <img
+                data-hero-peek-hands
+                src="/brand/logo/peek/manos.webp"
+                alt="Boxy, la mascota de Toy a la Orden, asomado detrás del logo"
+                width={1400}
+                height={1591}
+                className="absolute inset-0 size-full"
+              />
+            </div>
+            <div data-hero-glove="r" className="absolute inset-0 [clip-path:inset(0_0_0_50%)]">
+              <img data-hero-peek-hands src="/brand/logo/peek/manos.webp" alt="" width={1400} height={1591} className="absolute inset-0 size-full" />
+            </div>
+          </div>
         </div>
       </div>
 

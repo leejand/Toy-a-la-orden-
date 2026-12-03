@@ -1,18 +1,38 @@
-import { ToyArt } from '@/components/toy-art'
-import type { Product } from '@/data/catalog'
+import { imageSrc, imageSrcSet, type Product } from '@/data/catalog'
 import { cn } from '@/lib/utils'
 
-/** Muestra la foto real del producto si existe, si no la ilustración sticker */
-export function ProductVisual({ product, className }: { product: Product; className?: string }) {
-  if (product.image) {
-    return (
-      <img
-        src={product.image}
-        alt={product.name}
-        loading="lazy"
-        className={cn('h-full w-full object-contain drop-shadow-[0_6px_0_#151837]', className)}
-      />
-    )
-  }
-  return <ToyArt art={product.art} title={product.name} className={className} />
+/**
+ * Foto principal del producto (fondo blanco y marca de agua, tal como vienen editadas).
+ * `sizes` le dice al navegador qué tan grande se ve, para que elija la versión de 600 o 1200 px.
+ */
+export function ProductVisual({
+  product,
+  className,
+  // Ancho real de la tarjeta: la grilla tiene max-w-7xl (4 col en xl, 3 en lg, 2 en móvil y tablet)
+  sizes = '(min-width: 1280px) 290px, (min-width: 1024px) calc((100vw - 112px) / 3), calc((100vw - 44px) / 2)',
+  eager = false,
+  alt,
+}: {
+  product: Product
+  className?: string
+  sizes?: string
+  eager?: boolean
+  /** Por defecto el nombre; usa '' si el nombre ya está escrito al lado */
+  alt?: string
+}) {
+  const base = product.images[0]
+  return (
+    <img
+      src={imageSrc(base, 600)}
+      srcSet={imageSrcSet(base)}
+      sizes={sizes}
+      width={1200}
+      height={1200}
+      alt={alt ?? product.name}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : 'auto'}
+      decoding="async"
+      className={cn('block h-full w-full object-contain', className)}
+    />
+  )
 }

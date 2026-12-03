@@ -3,7 +3,7 @@ import { test as base, expect, type Locator, type Page, type Route } from '@play
 export const CART_KEY = 'toy-a-la-orden:cart:v1'
 export const CUSTOMER_KEY = 'toy-a-la-orden:customer:v1'
 
-export type CartLine = { id: string; qty: number }
+export type CartLine = { id: string; qty: number; variant?: string }
 
 /** Formato de precio idéntico al de la app (es-CO, COP, sin decimales). */
 export const cop = (value: number) =>

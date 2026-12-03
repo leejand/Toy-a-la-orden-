@@ -2,7 +2,7 @@ import { Rail } from '@/components/fx/rail'
 import { RailDot } from '@/components/fx/decor'
 import { cn } from '@/lib/utils'
 
-const defaultWords = ['Tu juguete favorito', 'A la orden', 'Peluches', 'Dinos', 'Bloques', 'Regalos envueltos']
+const defaultWords = ['Tu juguete favorito', 'A la orden', 'Peluches', 'Control remoto', 'Pistas', 'Cocinas', 'Scooters', 'Regalos envueltos']
 
 type Props = {
   words?: string[]

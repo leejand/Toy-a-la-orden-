@@ -4,11 +4,11 @@ import { useScrollFx } from '@/hooks/use-scroll-fx'
 import { TLink } from '@/components/fx/page-transition'
 import { ProductVisual } from '@/components/shop/product-visual'
 import { addToCart } from '@/components/shop/add-to-cart'
-import { featuredProducts, formatPrice, type Product } from '@/data/catalog'
+import { featuredProducts, formatPrice, getCategory, type Product } from '@/data/catalog'
 import { cn } from '@/lib/utils'
 
 /** Inclinación de cada juguete (como el --rotate de la referencia) */
-const tilts = [-6, 5, -3, 7, -5, 4, -7, 3]
+const tilts = [-6, 5, -3, 7]
 
 function badgeLabel(p: Product) {
   if (p.badge === 'nuevo') return 'Nuevo'
@@ -18,13 +18,14 @@ function badgeLabel(p: Product) {
 }
 
 /**
- * Producto "recortado" sin tarjeta: al pasar el mouse un círculo del color del juguete
- * crece por detrás, el juguete se inclina y el botón de contorno se rellena.
+ * Foto del producto en baldosa blanca inclinada: al pasar el mouse un círculo del color
+ * de su categoría crece por detrás, la baldosa se endereza y el botón de contorno se rellena.
  */
 function ShowcaseItem({ product, index }: { product: Product; index: number }) {
   const tilt = tilts[index % tilts.length]
   const reversed = index % 2 === 1
   const badge = badgeLabel(product)
+  const color = getCategory(product.category)?.color ?? '#FDD501'
   return (
     <article
       data-reveal={(index % 4) * 0.08}
@@ -41,37 +42,43 @@ function ShowcaseItem({ product, index }: { product: Product; index: number }) {
         {/* Círculo de color: escondido, crece al hover */}
         <span
           aria-hidden
-          className="absolute inset-[6%] scale-0 rounded-full transition-transform duration-500 ease-[var(--ease-bounce)] group-hover:scale-100"
-          style={{ backgroundColor: product.bg === '#0070D6' ? '#FDD501' : product.bg }}
+          className="absolute -inset-[4%] scale-0 rounded-full transition-transform duration-500 ease-[var(--ease-bounce)] group-hover:scale-100"
+          style={{ backgroundColor: color }}
         />
-        {/* Sombra suave en el piso */}
-        <span aria-hidden className="absolute inset-x-[22%] bottom-[4%] h-[7%] rounded-[50%] bg-tinta/25 blur-[2px]" />
         <span
           className={cn(
-            'absolute inset-[10%] block rotate-[var(--tilt)] transition-transform duration-500 ease-[var(--ease-bounce)] group-hover:scale-95',
-            reversed ? 'group-hover:translate-x-[6%]' : 'group-hover:-translate-x-[6%]',
+            'absolute inset-[8%] block rotate-[var(--tilt)] overflow-hidden rounded-[22px] border-[3px] border-tinta bg-white shadow-[0_8px_0_0_#151837] transition-transform duration-500 ease-[var(--ease-bounce)] group-hover:rotate-0 group-hover:scale-[1.03]',
+            reversed ? 'group-hover:translate-x-[3%]' : 'group-hover:-translate-x-[3%]',
           )}
         >
-          <ProductVisual product={product} />
+          <ProductVisual product={product} sizes="(min-width: 1024px) 240px, 45vw" />
         </span>
       </TLink>
 
       <div className="mt-4 flex min-h-5 items-center gap-2 text-xs font-bold tracking-[0.2em] text-amarillo uppercase">
         {badge}
       </div>
-      <h3 className="mt-1 text-base leading-snug font-bold tracking-[0.06em] text-white uppercase md:text-lg">
-        {product.name}
-        <span aria-hidden className="mx-2 inline-block size-1.5 rounded-full bg-amarillo align-middle" />
-        <span className="whitespace-nowrap">{formatPrice(product.price)}</span>
-      </h3>
-      <button
-        type="button"
-        className="btn-line mt-4 text-sm"
-        onClick={() => addToCart(product)}
-        aria-label={`Agregar ${product.name} al pedido`}
-      >
-        ¡Lo quiero!
-      </button>
+      <h3 className="mt-1 line-clamp-2 font-display text-lg leading-tight text-white md:text-xl">{product.name}</h3>
+      <p className="mt-1 font-display text-2xl text-amarillo md:text-3xl">{formatPrice(product.price)}</p>
+      {product.variants ? (
+        <TLink
+          to="/catalogo/$slug"
+          params={{ slug: product.slug }}
+          className="btn-toy mt-3 h-11 px-5 text-[15px]"
+          aria-label={`Elegir ${product.variants.label.toLowerCase()} de ${product.name}`}
+        >
+          Elegir {product.variants.label.toLowerCase()}
+        </TLink>
+      ) : (
+        <button
+          type="button"
+          className="btn-toy mt-3 h-11 px-5 text-[15px]"
+          onClick={() => addToCart(product)}
+          aria-label={`Agregar ${product.name} al pedido`}
+        >
+          ¡Lo quiero!
+        </button>
+      )}
     </article>
   )
 }
@@ -79,7 +86,7 @@ function ShowcaseItem({ product, index }: { product: Product; index: number }) {
 export function Showcase() {
   const ref = useRef<HTMLElement>(null)
   useScrollFx(ref)
-  const items = featuredProducts.slice(0, 8)
+  const items = featuredProducts.slice(0, 4)
   return (
     <section ref={ref} id="favoritos" data-boxy-pose="enamorado" data-boxy-say="¡Todos son mis favoritos!" aria-labelledby="showcase-title" className="relative px-4 pt-20 pb-24 md:px-8 md:pt-28 md:pb-32">
       <div className="mx-auto max-w-7xl">

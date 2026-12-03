@@ -32,26 +32,6 @@ export function CrownSticker({ className, color = '#FDD501', ...rest }: SVGProps
   )
 }
 
-export function RaysSticker({ className, color = '#FDD501', ...rest }: SVGProps<SVGSVGElement> & { color?: string }) {
-  return (
-    <svg viewBox="0 0 100 100" aria-hidden className={className} {...rest}>
-      <g stroke={color} strokeWidth="11" strokeLinecap="round">
-        <path d="M30 40 L18 18" />
-        <path d="M52 32 L56 8" />
-        <path d="M70 46 L90 30" />
-      </g>
-    </svg>
-  )
-}
-
-export function Squiggle({ className, color = '#0070D6', ...rest }: SVGProps<SVGSVGElement> & { color?: string }) {
-  return (
-    <svg viewBox="0 0 60 20" aria-hidden className={className} {...rest}>
-      <path d="M4 12 q7 -10 13 0 t13 0 t13 0 t13 0" fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" />
-    </svg>
-  )
-}
-
 export function Cloud({ className, style }: { className?: string; style?: CSSProperties }) {
   return (
     <svg viewBox="0 0 220 110" aria-hidden className={cn('block', className)} style={style}>

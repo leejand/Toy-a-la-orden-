@@ -13,7 +13,7 @@ export function buildOrderMessage(items: CartItem[], total: number, customer?: C
   lines.push(`¡Hola, ${site.name}! 👋 Quiero hacer este pedido:`)
   lines.push('')
   items.forEach((i, idx) => {
-    lines.push(`${idx + 1}. ${i.product.name} × ${i.qty} — ${formatPrice(i.lineTotal)}`)
+    lines.push(`${idx + 1}. ${i.label} × ${i.qty} — ${formatPrice(i.lineTotal)}`)
   })
   lines.push('')
   lines.push(`🧾 *Total: ${formatPrice(total)}*`)
@@ -35,8 +35,12 @@ export function buildOrderMessage(items: CartItem[], total: number, customer?: C
   return lines.join('\n')
 }
 
-export function buildProductQuestion(name: string, price: number) {
-  return `¡Hola, ${site.name}! 👋 Me interesa el juguete *${name}* (${formatPrice(price)}). ¿Está disponible?`
+export function buildProductQuestion(name: string, price: number, url?: string) {
+  return `¡Hola, ${site.name}! 👋 Me interesa el juguete *${name}* (${formatPrice(price)}). ¿Está disponible?${url ? `\n${url}` : ''}`
+}
+
+export function buildSearchQuestion(query: string) {
+  return `¡Hola, ${site.name}! 👋 Estoy buscando "${query}". ¿Lo tienen o me recomiendan algo parecido?`
 }
 
 export const greetingMessage = `¡Hola, ${site.name}! 👋 Quiero información sobre sus juguetes.`

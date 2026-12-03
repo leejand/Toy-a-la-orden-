@@ -1,375 +1,236 @@
-import type { ToyArtKey } from '@/components/toy-art'
+import { generatedProducts } from './products.generated'
+import { productContent } from './product-content'
 
 /**
  * Catálogo de Toy a la Orden.
- * Para agregar un juguete basta con añadir un objeto a `products`.
- * - `image` (opcional): ruta a una foto real en /public (ej: '/productos/osito.webp').
- *   Si no hay foto, se muestra la ilustración `art` estilo sticker.
+ *
+ * - Nombres, precios, orden y fotos salen de `catalogo-fuente/catalogo_productos.csv`
+ *   vía `bun run catalog:import` → `products.generated.ts` (no editar a mano).
+ * - Descripciones, destacados y "Elegidos por Boxy" se editan en `product-content.ts`.
  */
 
 export const categories = [
   {
     id: 'peluches',
-    name: 'Peluches y bebés',
+    name: 'Peluches y mascotas',
     short: 'Peluches',
     mascot: '/brand/pandilla/osito_miel.webp',
     mascotName: 'Osito Miel',
     color: '#E1760A',
-    blurb: 'Tiernos, suaves y listos para un abrazo.',
+    textDark: false,
+    blurb: 'Bailan, cantan, caminan… y se dejan abrazar.',
   },
   {
-    id: 'construccion',
-    name: 'Construcción y didácticos',
-    short: 'Construcción',
-    mascot: '/brand/pandilla/bloqui.webp',
-    mascotName: 'Bloqui',
-    color: '#D50423',
-    blurb: 'Para armar, crear y aprender jugando.',
-  },
-  {
-    id: 'aventura',
-    name: 'Aventura y figuras de acción',
-    short: 'Aventura',
+    id: 'control-remoto',
+    name: 'Control remoto',
+    short: 'Control remoto',
     mascot: '/brand/pandilla/dino_tito.webp',
     mascotName: 'Dino Tito',
     color: '#92C918',
-    blurb: 'Dinos, héroes y vehículos que rugen de emoción.',
+    textDark: true,
+    blurb: 'Carros, tanques y drones para pilotos de verdad.',
   },
   {
-    id: 'tecnologia',
-    name: 'Videojuegos y tecnología',
-    short: 'Tecnología',
-    mascot: '/brand/boxy/gamer.webp',
-    mascotName: 'Boxy Gamer',
-    color: '#0070D6',
-    blurb: 'Robots, controles y juguetes con chispa.',
-  },
-  {
-    id: 'aire-libre',
-    name: 'Juegos al aire libre',
-    short: 'Aire libre',
-    mascot: '/brand/boxy/celebrando.webp',
-    mascotName: 'Boxy Celebrando',
-    color: '#FDD501',
-    blurb: 'Pelotas, cometas y planes con sol.',
-  },
-  {
-    id: 'mesa',
-    name: 'Juegos de mesa y fiesta',
-    short: 'Juegos de mesa',
+    id: 'pistas-y-trenes',
+    name: 'Pistas y trenes',
+    short: 'Pistas y trenes',
     mascot: '/brand/boxy/guino.webp',
     mascotName: 'Boxy Buena onda',
+    color: '#D50423',
+    textDark: false,
+    blurb: 'Parqueaderos, loops y trenes para armar y correr.',
+  },
+  {
+    id: 'para-ninas',
+    name: 'Para niñas',
+    short: 'Para niñas',
+    mascot: '/brand/boxy/enamorado.webp',
+    mascotName: 'Boxy Enamorado',
     color: '#7023B8',
-    blurb: 'Para jugar en familia y con amigos.',
+    textDark: false,
+    blurb: 'Cocinas, maquillaje, maletas y mucha imaginación.',
+  },
+  {
+    id: 'didacticos',
+    name: 'Didácticos y juegos',
+    short: 'Didácticos',
+    mascot: '/brand/pandilla/bloqui.webp',
+    mascotName: 'Bloqui',
+    color: '#FDD501',
+    textDark: true,
+    blurb: 'Para aprender, pensar rápido y jugar en familia.',
+  },
+  {
+    id: 'hidrogel',
+    name: 'Armas de hidrogel',
+    short: 'Hidrogel',
+    mascot: '/brand/boxy/gamer.webp',
+    mascotName: 'Boxy Gamer',
+    color: '#023684',
+    textDark: false,
+    blurb: 'Lanzadores de bolitas de hidrogel para batallas al aire libre.',
+  },
+  {
+    id: 'scooters',
+    name: 'Scooters',
+    short: 'Scooters',
+    mascot: '/brand/boxy/celebrando.webp',
+    mascotName: 'Boxy Celebrando',
+    color: '#540390',
+    textDark: false,
+    blurb: 'Tres ruedas, luces y mucha diversión sobre ruedas.',
   },
 ] as const
 
 export type CategoryId = (typeof categories)[number]['id']
 export type Category = (typeof categories)[number]
 
-export const ageRanges = [
-  { id: '0-2', label: '0 a 2 años', min: 0, max: 2 },
-  { id: '3-5', label: '3 a 5 años', min: 3, max: 5 },
-  { id: '6-8', label: '6 a 8 años', min: 6, max: 8 },
-  { id: '9+', label: '9 años o más', min: 9, max: 99 },
-] as const
-
-export type AgeRangeId = (typeof ageRanges)[number]['id']
-
-export type Product = {
+/** Lo que genera `catalog:import` desde el CSV */
+export type CatalogEntry = {
   id: string
   slug: string
   name: string
-  category: CategoryId
+  category: string
+  /** Posición de la categoría (1–7) */
+  categoryOrder: number
+  /** Posición dentro de la categoría (1 = el más económico) */
+  order: number
+  /** Precio en pesos colombianos */
   price: number
-  oldPrice?: number
-  /** Edad mínima recomendada (años) */
-  ageMin: number
-  ageMax: number
-  description: string
-  highlights: string[]
-  art: ToyArtKey
-  /** Color de fondo de la tarjeta (paleta de marca) */
-  bg: string
-  image?: string
-  badge?: 'nuevo' | 'oferta' | 'top'
-  featured?: boolean
-  stock?: number
+  /** Texto junto al precio, ej. "c/u" */
+  priceNote?: string
+  /** Rutas base de las fotos (sin tamaño ni extensión). La primera es la principal. */
+  images: string[]
 }
 
-export const products: Product[] = [
-  {
-    id: 'p01',
-    slug: 'osito-miel-abrazos',
-    name: 'Osito Abrazos',
-    category: 'peluches',
-    price: 69900,
-    ageMin: 0,
-    ageMax: 99,
-    description: 'Peluche súper suave de 40 cm, con moño y bordados seguros. El compañero ideal para la siesta.',
-    highlights: ['40 cm de altura', 'Bordados seguros (sin piezas pequeñas)', 'Lavable a mano'],
-    art: 'teddy',
-    bg: '#E1760A',
-    badge: 'top',
-    featured: true,
-  },
-  {
-    id: 'p02',
-    slug: 'conejita-algodon',
-    name: 'Conejita Algodón',
-    category: 'peluches',
-    price: 54900,
-    ageMin: 0,
-    ageMax: 99,
-    description: 'Orejas largas, nariz rosada y un abrazo esponjoso. Perfecta para regalar.',
-    highlights: ['32 cm de altura', 'Tela hipoalergénica', 'Ideal para recién nacidos'],
-    art: 'bunny',
-    bg: '#FCF3E6',
-  },
-  {
-    id: 'p03',
-    slug: 'unicornio-arcoiris',
-    name: 'Unicornio Arcoíris',
-    category: 'peluches',
-    price: 79900,
-    oldPrice: 99900,
-    ageMin: 2,
-    ageMax: 99,
-    description: 'Melena de colores y cuerno brillante. Un unicornio que llena el cuarto de magia.',
-    highlights: ['45 cm de altura', 'Cuerno brillante', 'Melena de colores'],
-    art: 'unicorn',
-    bg: '#7023B8',
-    badge: 'oferta',
-    featured: true,
-  },
-  {
-    id: 'p04',
-    slug: 'sonajero-estrellita',
-    name: 'Sonajero Estrellita',
-    category: 'peluches',
-    price: 29900,
-    ageMin: 0,
-    ageMax: 2,
-    description: 'Sonajero liviano con agarre fácil y sonido suave para estimular a los más chiquitos.',
-    highlights: ['Libre de BPA', 'Agarre ergonómico', 'Sonido suave'],
-    art: 'rattle',
-    bg: '#FDD501',
-  },
-  {
-    id: 'p05',
-    slug: 'patito-de-bano',
-    name: 'Patitos de Baño x3',
-    category: 'peluches',
-    price: 24900,
-    ageMin: 0,
-    ageMax: 5,
-    description: 'Tres patitos que flotan y chillan. ¡La hora del baño nunca fue tan divertida!',
-    highlights: ['Set x3', 'Flotan y chillan', 'Material libre de BPA'],
-    art: 'duck',
-    bg: '#0070D6',
-  },
-  {
-    id: 'p06',
-    slug: 'bloques-constructor-120',
-    name: 'Bloques Constructor x120',
-    category: 'construccion',
-    price: 89900,
-    ageMin: 3,
-    ageMax: 12,
-    description: '120 bloques de colores compatibles entre sí para construir torres, casas y todo lo que imagines.',
-    highlights: ['120 piezas', 'Compatibles con marcas líderes', 'Incluye caja organizadora'],
-    art: 'blocks',
-    bg: '#D50423',
-    badge: 'top',
-    featured: true,
-  },
-  {
-    id: 'p07',
-    slug: 'rompecabezas-mapa-colombia',
-    name: 'Rompecabezas Mapa de Colombia',
-    category: 'construccion',
-    price: 45900,
-    ageMin: 5,
-    ageMax: 12,
-    description: '100 piezas grandes para aprender los departamentos jugando en familia.',
-    highlights: ['100 piezas', 'Cartón grueso', '60 × 40 cm armado'],
-    art: 'puzzle',
-    bg: '#92C918',
-  },
-  {
-    id: 'p08',
-    slug: 'xilofono-musical',
-    name: 'Xilófono Musical',
-    category: 'construccion',
-    price: 59900,
-    ageMin: 1,
-    ageMax: 5,
-    description: 'Ocho notas de colores y dos baquetas para los pequeños músicos de la casa.',
-    highlights: ['8 notas afinadas', 'Madera y metal', 'Incluye 2 baquetas'],
-    art: 'xylophone',
-    bg: '#FCF3E6',
-    badge: 'nuevo',
-  },
-  {
-    id: 'p09',
-    slug: 'tren-de-madera',
-    name: 'Tren de Madera Choo-Choo',
-    category: 'construccion',
-    price: 74900,
-    ageMin: 2,
-    ageMax: 6,
-    description: 'Locomotora con vagones encastrables y figuras para clasificar formas y colores.',
-    highlights: ['4 vagones', 'Madera certificada', 'Pinturas a base de agua'],
-    art: 'train',
-    bg: '#FDD501',
-  },
-  {
-    id: 'p10',
-    slug: 'dino-rex-rugidor',
-    name: 'Dino Rex Rugidor',
-    category: 'aventura',
-    price: 99900,
-    ageMin: 4,
-    ageMax: 12,
-    description: 'Ruge, camina y se ilumina. El rey de los dinos llegó a la tienda.',
-    highlights: ['Luces y sonidos', 'Camina solo', 'Funciona con 3 pilas AA'],
-    art: 'dino',
-    bg: '#92C918',
-    badge: 'nuevo',
-    featured: true,
-  },
-  {
-    id: 'p11',
-    slug: 'cohete-explorador',
-    name: 'Cohete Explorador',
-    category: 'aventura',
-    price: 84900,
-    ageMin: 4,
-    ageMax: 10,
-    description: 'Cohete con astronauta, luces y cuenta regresiva. ¡3, 2, 1… a jugar!',
-    highlights: ['Incluye astronauta', 'Luces y sonidos', 'Compuerta que se abre'],
-    art: 'rocket',
-    bg: '#023684',
-  },
-  {
-    id: 'p12',
-    slug: 'carro-control-remoto',
-    name: 'Carro Turbo Control Remoto',
-    category: 'aventura',
-    price: 129900,
-    oldPrice: 159900,
-    ageMin: 6,
-    ageMax: 14,
-    description: 'Velocidad, giros de 360° y batería recargable. Para pilotos que van a toda.',
-    highlights: ['Batería recargable USB', 'Giros 360°', 'Alcance de 30 m'],
-    art: 'car',
-    bg: '#D50423',
-    badge: 'oferta',
-    featured: true,
-  },
-  {
-    id: 'p13',
-    slug: 'robot-programable',
-    name: 'Robot Programable Bip',
-    category: 'tecnologia',
-    price: 149900,
-    ageMin: 6,
-    ageMax: 14,
-    description: 'Aprende a programar con tarjetas y botones. Baila, habla y sigue rutas.',
-    highlights: ['Programación sin pantalla', '50+ comandos', 'Recargable'],
-    art: 'robot',
-    bg: '#0070D6',
-    badge: 'nuevo',
-    featured: true,
-  },
-  {
-    id: 'p14',
-    slug: 'control-gamer-pro',
-    name: 'Control Gamer Pro',
-    category: 'tecnologia',
-    price: 119900,
-    ageMin: 8,
-    ageMax: 99,
-    description: 'Control inalámbrico con vibración y batería de larga duración. Compatible con PC y consolas.',
-    highlights: ['Inalámbrico', 'Vibración dual', '20 h de batería'],
-    art: 'gamepad',
-    bg: '#7023B8',
-    badge: 'top',
-  },
-  {
-    id: 'p15',
-    slug: 'pelota-saltarina',
-    name: 'Pelota Estrella',
-    category: 'aire-libre',
-    price: 19900,
-    ageMin: 3,
-    ageMax: 99,
-    description: 'Pelota liviana con estrella, perfecta para el parque, la playa o el patio.',
-    highlights: ['22 cm de diámetro', 'Resistente', 'Fácil de inflar'],
-    art: 'ball',
-    bg: '#0070D6',
-    featured: true,
-  },
-  {
-    id: 'p16',
-    slug: 'cometa-arcoiris',
-    name: 'Cometa Arcoíris',
-    category: 'aire-libre',
-    price: 34900,
-    ageMin: 5,
-    ageMax: 99,
-    description: 'La cometa ideal para los vientos de agosto: fácil de elevar y súper resistente.',
-    highlights: ['Incluye 50 m de cuerda', 'Tela antidesgarre', 'Fácil de armar'],
-    art: 'kite',
-    bg: '#FDD501',
-    badge: 'nuevo',
-  },
-  {
-    id: 'p17',
-    slug: 'set-de-playa',
-    name: 'Set de Playa x6',
-    category: 'aire-libre',
-    price: 39900,
-    ageMin: 2,
-    ageMax: 8,
-    description: 'Balde, pala, rastrillo y moldes para construir castillos en la arena o en el parque.',
-    highlights: ['6 piezas', 'Plástico resistente', 'Colores vivos'],
-    art: 'bucket',
-    bg: '#E1760A',
-  },
-  {
-    id: 'p18',
-    slug: 'juego-de-mesa-parques',
-    name: 'Parqués Familiar',
-    category: 'mesa',
-    price: 49900,
-    ageMin: 6,
-    ageMax: 99,
-    description: 'El clásico colombiano para 4 o 6 jugadores. ¡Que ruede el dado!',
-    highlights: ['Tablero doble cara (4 y 6)', 'Incluye fichas y dados', 'Para toda la familia'],
-    art: 'dice',
-    bg: '#D50423',
-    badge: 'top',
-    featured: true,
-  },
-  {
-    id: 'p19',
-    slug: 'tambor-fiesta',
-    name: 'Tambor Fiestero',
-    category: 'mesa',
-    price: 32900,
-    ageMin: 2,
-    ageMax: 8,
-    description: 'Tambor con baquetas para animar cumpleaños y fiestas. ¡Que suene la alegría!',
-    highlights: ['Correa ajustable', 'Incluye 2 baquetas', 'Parche resistente'],
-    art: 'drum',
-    bg: '#92C918',
-  },
-]
+export type Product = Omit<CatalogEntry, 'category'> & {
+  category: CategoryId
+  description: string
+  highlights: string[]
+  oldPrice?: number
+  badge?: 'nuevo' | 'oferta' | 'top'
+  featured?: boolean
+  /** Opciones para elegir (modelo, color…). Si existe, hay que escoger una antes de agregar. */
+  variants?: { label: string; options: string[] }
+  /** Palabras extra para el buscador (sinónimos) */
+  keywords?: string[]
+}
+
+const categoryIds = new Set<string>(categories.map((c) => c.id))
+
+export const products: Product[] = generatedProducts.map((entry) => {
+  if (!categoryIds.has(entry.category)) throw new Error(`Categoría desconocida "${entry.category}" en ${entry.slug}`)
+  const content = productContent[entry.slug]
+  if (!content && import.meta.env.DEV) console.warn(`[catálogo] Falta el texto de "${entry.slug}" en product-content.ts`)
+  return {
+    ...entry,
+    category: entry.category as CategoryId,
+    description: content?.description ?? '',
+    highlights: content?.highlights ?? [],
+    oldPrice: content?.oldPrice,
+    variants: content?.variants,
+    keywords: content?.keywords,
+    badge: content?.badge,
+    featured: content?.featured,
+  }
+})
 
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug)
 export const getCategory = (id: string) => categories.find((c) => c.id === id)
-export const featuredProducts = products.filter((p) => p.featured)
+/** "Elegidos por Boxy": los de badge 'top' primero, luego el resto en orden del catálogo */
+export const featuredProducts = products
+  .filter((p) => p.featured)
+  .sort((a, b) => Number(b.badge === 'top') - Number(a.badge === 'top'))
+
+/** Orden del catálogo: categoría y luego posición (de menor a mayor precio) */
+export const byCatalogOrder = (a: Product, b: Product) => a.categoryOrder - b.categoryOrder || a.order - b.order
+
+/* ── Búsqueda ─────────────────────────────────────────────────────── */
+
+export const normalize = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+
+/** Palabras que no ayudan a encontrar un juguete */
+const STOP_WORDS = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'para', 'con', 'y', 'o', 'a', 'juguete', 'juguetes', 'regalo', 'regalos'])
+
+/** Cómo lo dicen los clientes → cómo aparece en el catálogo */
+const SYNONYMS: Record<string, string[]> = {
+  patineta: ['scooter'],
+  monopatin: ['scooter'],
+  carrito: ['carro'],
+  carritos: ['carro'],
+  auto: ['carro'],
+  coche: ['carro'],
+  pistola: ['hidrogel', 'pistola'],
+  arma: ['hidrogel'],
+  armas: ['hidrogel'],
+  rifle: ['hidrogel', 'rifle'],
+  bolitas: ['hidrogel'],
+  perro: ['perro', 'perrito', 'jerito'],
+  muneca: ['muneca', 'princess', 'casa rodante'],
+  munecas: ['muneca', 'princess', 'casa rodante'],
+  maquillaje: ['maquillaje', 'belleza', 'tocador'],
+  doctor: ['doctor', 'doctora'],
+  doctora: ['doctor', 'doctora'],
+  pista: ['pista', 'parqueadero'],
+  tren: ['tren'],
+  computador: ['computador'],
+  computadora: ['computador'],
+  walkie: ['walkie'],
+  dron: ['dron'],
+  drone: ['dron'],
+}
+
+const haystacks = new WeakMap<Product, string>()
+function haystack(p: Product) {
+  let h = haystacks.get(p)
+  if (!h) {
+    const cat = getCategory(p.category)
+    h = normalize([p.name, p.description, ...p.highlights, cat?.name ?? '', ...(p.keywords ?? []), ...(p.variants?.options ?? [])].join(' '))
+    haystacks.set(p, h)
+  }
+  return h
+}
+
+/** Busca por palabras: todas deben aparecer (con sinónimos y plurales). Sin tildes ni mayúsculas. */
+export function matchesQuery(p: Product, query: string) {
+  const tokens = normalize(query)
+    .split(/[^a-z0-9ñ]+/)
+    .filter((t) => t && !STOP_WORDS.has(t))
+  if (tokens.length === 0) return normalize(query).trim() === '' || haystack(p).includes(normalize(query).trim())
+  const h = haystack(p)
+  return tokens.every((t) => {
+    const options = [t, ...(SYNONYMS[t] ?? [])]
+    if (t.length > 3 && t.endsWith('s')) options.push(t.slice(0, -1))
+    if (t.length > 4 && t.endsWith('es')) options.push(t.slice(0, -2))
+    return options.some((o) => h.includes(o))
+  })
+}
+
+/* ── Precio ───────────────────────────────────────────────────────── */
+
+export const priceRanges = [
+  { id: 'hasta-50', label: 'Hasta $50 mil', min: 0, max: 50_000 },
+  { id: '50-100', label: '$50 a $100 mil', min: 50_001, max: 100_000 },
+  { id: '100-200', label: '$100 a $200 mil', min: 100_001, max: 200_000 },
+  { id: 'mas-200', label: 'Más de $200 mil', min: 200_001, max: Infinity },
+] as const
+export type PriceRangeId = (typeof priceRanges)[number]['id']
+
+export const matchesPrice = (p: Product, range?: string) => {
+  const r = priceRanges.find((x) => x.id === range)
+  return !r || (p.price >= r.min && p.price <= r.max)
+}
+
+/* ── Imágenes ─────────────────────────────────────────────────────── */
+
+export type ImageSize = 200 | 600 | 1200
+export const imageSrc = (base: string, size: ImageSize = 1200) => `${base}-${size}.webp`
+export const imageSrcSet = (base: string) =>
+  `${imageSrc(base, 200)} 200w, ${imageSrc(base, 600)} 600w, ${imageSrc(base, 1200)} 1200w`
 
 const copFormatter = new Intl.NumberFormat('es-CO', {
   style: 'currency',
@@ -378,16 +239,3 @@ const copFormatter = new Intl.NumberFormat('es-CO', {
 })
 
 export const formatPrice = (value: number) => copFormatter.format(value)
-
-export const ageLabel = (p: Pick<Product, 'ageMin' | 'ageMax'>) => {
-  if (p.ageMin === 0 && p.ageMax >= 99) return 'Todas las edades'
-  if (p.ageMax >= 99) return `+${p.ageMin} años`
-  if (p.ageMin === 0) return `0 a ${p.ageMax} años`
-  return `${p.ageMin} a ${p.ageMax} años`
-}
-
-export const matchesAge = (p: Product, range: AgeRangeId) => {
-  const r = ageRanges.find((a) => a.id === range)
-  if (!r) return true
-  return p.ageMin <= r.max && p.ageMax >= r.min
-}
