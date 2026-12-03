@@ -121,7 +121,7 @@ export function Showcase() {
     <section ref={ref} id="favoritos" data-boxy-pose="enamorado" data-boxy-say="¡Todos son mis favoritos!" aria-labelledby="showcase-title" className="relative overflow-x-clip px-4 pt-20 pb-24 md:px-8 md:pt-28 md:pb-32">
       {/* Decoración del manual de marca (no interactiva) */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <Confetti className="absolute top-[6%] right-[4%] w-28 opacity-90 md:w-40" />
+        <Confetti className="absolute top-[1%] right-[3%] w-24 opacity-90 md:top-[2%] md:right-[30%] md:w-32" />
         <Confetti className="absolute bottom-[8%] left-[2%] w-24 rotate-90 opacity-80 md:w-36" />
         <div data-parallax="0.35" className="absolute top-[38%] -left-10 hidden w-44 opacity-90 md:block">
           <Cloud className="w-full" />
@@ -148,7 +148,7 @@ export function Showcase() {
               Elegidos por{' '}
               <span className="relative inline-block">
                 Boxy
-                <span data-pop="0.3" className="absolute -top-[0.55em] left-1/2 block w-[0.9em] -translate-x-1/2 -rotate-6">
+                <span data-pop="0.3" className="absolute -top-[0.55em] left-1/2 hidden w-[0.9em] -translate-x-1/2 -rotate-6 md:block">
                   <CrownSticker className="w-full" />
                 </span>
                 <Squiggle className="absolute -bottom-[0.28em] left-0 h-[0.22em] w-full" />

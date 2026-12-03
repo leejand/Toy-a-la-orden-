@@ -47,7 +47,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     (hash: string, immediate = false) => {
       const el = document.getElementById(hash)
       if (!el) return
-      if (lenis) lenis.scrollTo(el, { offset: -80, immediate })
+      if (lenis) lenis.scrollTo(el, { offset: -80, immediate, force: true })
       else el.scrollIntoView({ behavior: immediate || prefersReducedMotion() ? 'auto' : 'smooth' })
     },
     [lenis],
@@ -112,7 +112,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
           await router.navigate({ href, replace: true, resetScroll: false, hashScrollIntoView: false })
         }
         if (hash) scrollToHash(hash)
-        else if (lenis) lenis.scrollTo(0)
+        else if (lenis) lenis.scrollTo(0, { force: true })
         else window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
         return
       }

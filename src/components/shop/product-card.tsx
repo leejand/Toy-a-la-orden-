@@ -54,7 +54,7 @@ export function ProductCard({
       data-testid="product-card"
     >
       {/* Foto en baldosa blanca (fondo blanco y marca de agua originales) */}
-      <div className="relative" onPointerMove={onPointerMove} onPointerLeave={() => setPhoto(0)}>
+      <div className="relative" onPointerMove={onPointerMove} onPointerLeave={(e) => e.pointerType === 'mouse' && setPhoto(0)}>
         <TLink
           to="/catalogo/$slug"
           params={{ slug: product.slug }}
@@ -134,7 +134,7 @@ export function ProductCard({
           </p>
         )}
         <h3 className="mt-1 line-clamp-2 font-display text-[15px] leading-tight text-morado md:text-xl">
-          <TLink to="/catalogo/$slug" params={{ slug: product.slug }} className="after:absolute after:inset-0 focus-visible:outline-none">
+          <TLink to="/catalogo/$slug" params={{ slug: product.slug }} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-4 focus-visible:after:ring-inset focus-visible:after:ring-pelota">
             {product.name}
           </TLink>
         </h3>

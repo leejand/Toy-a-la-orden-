@@ -96,7 +96,7 @@ export function Header() {
     {menuOpen && (
       <div
         aria-hidden
-        className="fixed inset-0 z-40 bg-tinta/50 animate-in fade-in md:hidden"
+        className="fixed inset-0 z-[45] bg-tinta/50 animate-in fade-in md:hidden"
         onClick={() => setMenuOpen(false)}
       />
     )}
