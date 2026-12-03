@@ -2,6 +2,9 @@
 import type { ReactNode } from 'react'
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
 import appCss from '@/styles.css?url'
+// Fuentes latinas (las únicas que usa el español): se precargan para que lleguen junto al CSS y el texto no salte al cambiar de fuente
+import titanLatin from '@fontsource/titan-one/files/titan-one-latin-400-normal.woff2?url'
+import fredokaLatin from '@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2?url'
 import { SmoothScroll } from '@/components/fx/smooth-scroll'
 import { introSeenScript, PageTransitionProvider } from '@/components/fx/page-transition'
 import { Header } from '@/components/layout/header'
@@ -27,6 +30,8 @@ export const Route = createRootRoute({
       { name: 'twitter:card', content: 'summary_large_image' },
     ],
     links: [
+      { rel: 'preload', as: 'font', type: 'font/woff2', href: titanLatin, crossOrigin: 'anonymous' },
+      { rel: 'preload', as: 'font', type: 'font/woff2', href: fredokaLatin, crossOrigin: 'anonymous' },
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
       { rel: 'icon', type: 'image/png', href: '/favicon-32.png', sizes: '32x32' },

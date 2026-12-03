@@ -5,6 +5,7 @@ import { RailDot, StarSticker } from '@/components/fx/decor'
 import { TLink } from '@/components/fx/page-transition'
 import { InstagramIcon, WhatsAppIcon } from '@/components/shop/whatsapp-icon'
 import { useScrollFx } from '@/hooks/use-scroll-fx'
+import { useOffscreenPause } from '@/hooks/use-offscreen-pause'
 import { site } from '@/config/site'
 import { greetingMessage, whatsappUrl } from '@/lib/whatsapp'
 
@@ -13,6 +14,7 @@ const railWords = ['Tu juguete favorito', 'A la orden', 'Juguetería en Bogotá'
 export function Footer() {
   const ref = useRef<HTMLElement>(null)
   useScrollFx(ref)
+  useOffscreenPause(ref)
 
   return (
     <footer ref={ref} className="relative overflow-hidden">
@@ -69,7 +71,7 @@ export function Footer() {
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-2 md:px-6 lg:grid-cols-[1.1fr_1fr_1fr]">
           <div className="flex flex-col items-start gap-4 md:col-span-2 lg:col-span-1">
             <img
-              src="/brand/logo/logo_color_transparente.webp"
+              src="/brand/logo/logo_color_transparente-320.webp"
               alt="Toy a la Orden"
               width={160}
               height={186}

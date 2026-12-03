@@ -5,6 +5,7 @@ import { StarSticker } from '@/components/fx/decor'
 import { onIntroDone } from '@/components/fx/page-transition'
 import { prefersReducedMotion } from '@/components/fx/smooth-scroll'
 import { BoxyRig } from '@/components/fx/boxy-rig'
+import { useOffscreenPause } from '@/hooks/use-offscreen-pause'
 
 const topClouds = [
   { top: '14%', width: 'clamp(140px,16vw,260px)', opacity: 0.95 },
@@ -17,6 +18,10 @@ const bottomClouds = [
   { top: '83%', width: 'clamp(180px,22vw,360px)' },
   { top: '90%', width: 'clamp(240px,28vw,440px)' },
 ]
+
+/** Las capas del logo (1400px) se ven a ≤720px: el navegador elige la versión de 720 salvo en pantallas de alta densidad */
+const HERO_SIZES = '(min-width: 820px) 720px, 88vw'
+const heroSrcSet = (src: string) => `${src.replace(/\.webp$/, '-720.webp')} 720w, ${src} 1400w`
 
 function ClimbArm({ side }: { side: 'l' | 'r' }) {
   return (
@@ -31,6 +36,8 @@ function ClimbArm({ side }: { side: 'l' | 'r' }) {
 
 export function Hero() {
   const root = useRef<HTMLElement>(null)
+  // La estrella que gira se apaga cuando el hero sale de pantalla
+  useOffscreenPause(root)
 
   useEffect(() => {
     const el = root.current
@@ -133,7 +140,8 @@ export function Hero() {
       <Clouds items={topClouds} duration={46} />
 
       {/* Un sticker, nada más */}
-      <div data-depth="0.6" className="absolute top-[18%] left-[6%] md:left-[8%]">
+      {/* Con mouse, las capas del parallax quedan en su propia capa: moverlas no repinta el logo (en táctil no se mueven) */}
+      <div data-depth="0.6" className="absolute top-[18%] left-[6%] md:left-[8%] [@media(pointer:fine)]:will-change-transform">
         <div data-hero-sticker className="size-12 md:size-20">
           <StarSticker className="size-full animate-spin-slow" />
         </div>
@@ -153,7 +161,7 @@ export function Hero() {
       {/* El lienzo se limita por ancho y por el alto del hero: el logo termina antes de las nubes de abajo (~80%)
           y nunca se mete bajo el header, también en pantallas bajas/anchas y en horizontal */}
       <div className="absolute inset-x-0 top-[88px] bottom-[18%] flex items-center justify-center md:top-[100px]">
-        <div data-depth="0.3" className="relative aspect-[1400/1591] w-[min(88vw,720px,calc((var(--hero-h)*0.82-112px)/1.14))]">
+        <div data-depth="0.3" className="relative aspect-[1400/1591] [@media(pointer:fine)]:will-change-transform w-[min(88vw,720px,calc((var(--hero-h)*0.82-112px)/1.14))]">
           {/* Brazos de goma mientras se empuja: van del cuerpo a los guantes agarrados a las letras
               (el derecho por detrás del cuerpo y el izquierdo por delante, como en el Boxy normal) */}
           <ClimbArm side="r" />
@@ -162,11 +170,23 @@ export function Hero() {
           </div>
           <ClimbArm side="l" />
           <div data-hero-peek-head-wrap className="pointer-events-none absolute inset-0">
-            <img data-hero-peek-head src="/brand/logo/peek/cabeza.webp" alt="" width={1400} height={1591} className="absolute inset-0 size-full" />
+            <img
+              data-hero-peek-head
+              src="/brand/logo/peek/cabeza.webp"
+              srcSet={heroSrcSet('/brand/logo/peek/cabeza.webp')}
+              sizes={HERO_SIZES}
+              alt=""
+              width={1400}
+              height={1591}
+              fetchPriority="high"
+              className="absolute inset-0 size-full"
+            />
           </div>
           <img
             data-hero-logo
             src="/brand/logo/logo_texto.webp"
+            srcSet={heroSrcSet('/brand/logo/logo_texto.webp')}
+            sizes={HERO_SIZES}
             alt="Toy a la Orden"
             width={1400}
             height={891}
@@ -176,6 +196,8 @@ export function Hero() {
           <img
             data-hero-peek-sparks
             src="/brand/logo/peek/destellos.webp"
+            srcSet={heroSrcSet('/brand/logo/peek/destellos.webp')}
+            sizes={HERO_SIZES}
             alt=""
             width={1400}
             height={1591}
@@ -187,6 +209,8 @@ export function Hero() {
               <img
                 data-hero-peek-hands
                 src="/brand/logo/peek/manos.webp"
+                srcSet={heroSrcSet('/brand/logo/peek/manos.webp')}
+                sizes={HERO_SIZES}
                 alt="Boxy, la mascota de Toy a la Orden, asomado detrás del logo"
                 width={1400}
                 height={1591}
@@ -194,7 +218,16 @@ export function Hero() {
               />
             </div>
             <div data-hero-glove="r" className="absolute inset-0 [clip-path:inset(0_0_0_50%)]">
-              <img data-hero-peek-hands src="/brand/logo/peek/manos.webp" alt="" width={1400} height={1591} className="absolute inset-0 size-full" />
+              <img
+                data-hero-peek-hands
+                src="/brand/logo/peek/manos.webp"
+                srcSet={heroSrcSet('/brand/logo/peek/manos.webp')}
+                sizes={HERO_SIZES}
+                alt=""
+                width={1400}
+                height={1591}
+                className="absolute inset-0 size-full"
+              />
             </div>
           </div>
         </div>

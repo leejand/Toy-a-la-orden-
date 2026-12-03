@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { BadgeCheck, HeartHandshake, Rocket, Shuffle, Tag, Truck, type LucideIcon } from 'lucide-react'
 import { gsap } from '@/lib/gsap'
 import { useScrollFx } from '@/hooks/use-scroll-fx'
+import { useOffscreenPause } from '@/hooks/use-offscreen-pause'
 import { prefersReducedMotion } from '@/components/fx/smooth-scroll'
 import { WhatsAppIcon } from '@/components/shop/whatsapp-icon'
 import { Burst, Cloud, Confetti, Sparkle, Squiggle, StarSticker } from '@/components/fx/decor'
@@ -118,6 +119,7 @@ function InfoCard({ icon: Icon, color, title, children, tilt = 0, reveal }: { ic
 export function About() {
   const ref = useRef<HTMLElement>(null)
   useScrollFx(ref)
+  useOffscreenPause(ref)
   return (
     <section ref={ref} id="nosotros" data-boxy-pose="guino" data-boxy-say="¡Toy a la orden!" aria-labelledby="about-title" className="relative overflow-x-clip px-4 py-24 md:px-8 md:py-32">
       {/* Decoración (no interactiva) */}
@@ -160,8 +162,11 @@ export function About() {
             {/* Bloqui (de la pandilla) se asoma sobre las tarjetas */}
             <img
               data-pop="0.2"
-              src="/brand/pandilla/bloqui.webp"
+              src="/brand/pandilla/bloqui-300.webp"
               alt=""
+              width={300}
+              height={325}
+              decoding="async"
               loading="lazy"
               className="pointer-events-none absolute -top-20 right-2 h-24 w-auto rotate-6 md:-top-24 md:h-28"
             />

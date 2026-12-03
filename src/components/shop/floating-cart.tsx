@@ -16,7 +16,7 @@ export function FloatingCart() {
 
   const inner = (
     <>
-      <img src="/brand/logo/isotipo_boxy.webp" alt="" className="-my-3 -ml-3 size-12 shrink-0 md:size-14" />
+      <img src="/brand/logo/isotipo_boxy-168.webp" alt="" width={56} height={56} className="-my-3 -ml-3 size-12 shrink-0 md:size-14" />
       <span className="flex flex-col items-start leading-none">
         <span className="font-display text-base md:text-lg">{hasItems ? `Mi pedido (${count})` : 'Ver catálogo'}</span>
         {hasItems && <span className="font-sans text-sm font-semibold opacity-80">{formatPrice(total)}</span>}

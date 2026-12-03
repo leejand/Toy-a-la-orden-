@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { z } from 'zod'
 import { Search, X } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/shop/whatsapp-icon'
 import { gsap } from '@/lib/gsap'
@@ -21,6 +20,7 @@ import {
 import { buildSearchQuestion, whatsappUrl } from '@/lib/whatsapp'
 import { site } from '@/config/site'
 import { cn } from '@/lib/utils'
+import { useOffscreenPause } from '@/hooks/use-offscreen-pause'
 
 const sortOptions = [
   { value: 'destacados', label: 'Recomendados' },
@@ -29,25 +29,35 @@ const sortOptions = [
   { value: 'nombre', label: 'Nombre (A-Z)' },
 ] as const
 
-const categoryIds = categories.map((c) => c.id) as [string, ...string[]]
-const priceIds = priceRanges.map((r) => r.id) as [string, ...string[]]
+const sortIds = ['destacados', 'precio-asc', 'precio-desc', 'nombre'] as const
 
-const searchSchema = z.object({
-  cat: z.enum(categoryIds).optional().catch(undefined),
-  precio: z.enum(priceIds).optional().catch(undefined),
-  q: z
-    .string()
-    .trim()
-    .transform((s) => s.slice(0, 60) || undefined)
-    .optional()
-    .catch(undefined),
-  orden: z.enum(['destacados', 'precio-asc', 'precio-desc', 'nombre']).optional().catch(undefined),
-})
+export type CatalogSearch = {
+  cat?: string
+  precio?: string
+  q?: string
+  orden?: (typeof sortIds)[number]
+}
 
-export type CatalogSearch = z.infer<typeof searchSchema>
+/**
+ * Valida los parámetros de la URL del catálogo (lo que no sea válido se ignora).
+ * Validación a mano en vez de zod: la configuración de la ruta va en el bundle principal y zod pesaba ~60 KB
+ * en la primera carga de cualquier página; ahora zod solo se descarga con el formulario del carrito.
+ */
+function validateCatalogSearch(raw: Record<string, unknown>): CatalogSearch {
+  const pick = <T extends string>(value: unknown, allowed: readonly T[]) =>
+    typeof value === 'string' && (allowed as readonly string[]).includes(value) ? (value as T) : undefined
+  // Las cuatro claves van siempre (aunque sean undefined): el router mezcla la URL cruda con este resultado,
+  // y una clave ausente dejaría pasar el valor inválido
+  return {
+    cat: pick(raw.cat, categories.map((c) => c.id)),
+    precio: pick(raw.precio, priceRanges.map((r) => r.id)),
+    q: typeof raw.q === 'string' ? raw.q.trim().slice(0, 60) || undefined : undefined,
+    orden: pick(raw.orden, sortIds),
+  }
+}
 
 export const Route = createFileRoute('/catalogo/')({
-  validateSearch: searchSchema,
+  validateSearch: validateCatalogSearch,
   head: () => ({
     meta: [
       { title: `Catálogo de juguetes · ${site.name}` },
@@ -79,6 +89,8 @@ function Catalog() {
   const navigate = useNavigate({ from: '/catalogo/' })
   const [query, setQuery] = useState(search.q ?? '')
   const hero = useRef<HTMLElement>(null)
+  // Boxy del encabezado deja de rebotar cuando el encabezado sale de pantalla
+  useOffscreenPause(hero)
   /** Último q que enviamos desde el input (evita sobrescribir lo que el usuario sigue escribiendo) */
   const sentQuery = useRef(search.q)
 
@@ -188,7 +200,7 @@ function Catalog() {
                   className={chipClass(!search.cat)}
                   aria-current={!search.cat ? 'true' : undefined}
                 >
-                  <img src="/brand/logo/isotipo_boxy.webp" alt="" className="size-9" />
+                  <img src="/brand/logo/isotipo_boxy-168.webp" alt="" width={36} height={36} className="size-9" />
                   Todos
                   <ChipCount n={catCounts.all ?? 0} active={!search.cat} />
                 </Link>
