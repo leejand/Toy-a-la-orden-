@@ -16,7 +16,9 @@ export function CartUpsells({ cartProducts, compact = false }: { cartProducts: P
   if (picks.length === 0) return null
 
   return (
-    <section aria-labelledby={compact ? 'upsell-title-sheet' : 'upsell-title'} data-testid="upsells" className={compact ? 'mt-5' : 'mt-10'}>
+    // @container: la grilla se decide por el ancho real de la columna (en /carrito a 1024px la lista ocupa
+    // ~510px y 4 columnas no caben; a 768px ocupa todo el ancho y sí)
+    <section aria-labelledby={compact ? 'upsell-title-sheet' : 'upsell-title'} data-testid="upsells" className={cn('@container', compact ? 'mt-5' : 'mt-10')}>
       <div className="flex items-center gap-3">
         <img src="/brand/boxy/guino.webp" alt="" className={cn('w-auto shrink-0', compact ? 'h-12' : 'h-16 md:h-20')} />
         <div>
@@ -34,7 +36,7 @@ export function CartUpsells({ cartProducts, compact = false }: { cartProducts: P
 
       <ul
         className={cn(
-          compact ? 'mt-3 grid grid-cols-3 gap-2' : 'mt-5 grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4',
+          compact ? 'mt-3 grid grid-cols-3 gap-2' : 'mt-5 grid grid-cols-2 gap-3 @lg:gap-4 @xl:grid-cols-4',
         )}
         aria-label="Juguetes sugeridos"
       >
@@ -42,7 +44,7 @@ export function CartUpsells({ cartProducts, compact = false }: { cartProducts: P
           <li
             key={p.id}
             data-testid="upsell-item"
-            className={cn('sticker-card flex flex-col animate-in fade-in zoom-in-95', compact ? 'p-2' : 'p-3')}
+            className={cn('sticker-card flex min-w-0 flex-col animate-in fade-in zoom-in-95', compact ? 'p-2' : 'p-3')}
           >
             <TLink
               to="/catalogo/$slug"
@@ -60,7 +62,7 @@ export function CartUpsells({ cartProducts, compact = false }: { cartProducts: P
             <button
               type="button"
               onClick={() => addToCart(p)}
-              className={cn('btn-toy w-full', compact ? 'mt-2 h-9 px-2 text-sm' : 'mt-3 h-11 px-3 text-base')}
+              className={cn('btn-toy w-full', compact ? 'mt-2 h-10 px-2 text-sm' : 'mt-3 h-11 px-3 text-base')}
               data-variant="morado"
               aria-label={`Sumar ${p.name} a mi caja`}
               data-testid="upsell-add"

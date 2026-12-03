@@ -111,6 +111,8 @@ export function ProductCard({
                 onClick={() => step(dir)}
                 className={cn(
                   'absolute top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border-2 border-tinta bg-white text-tinta shadow-[0_3px_0_0_#151837] transition-[opacity,scale] duration-200 hover:scale-110 active:scale-95 focus-visible:opacity-100',
+                  // Zona táctil de 48px sin agrandar el círculo (la foto de la tarjeta es pequeña en celular)
+                  'after:absolute after:-inset-1.5 after:rounded-full',
                   '[@media(pointer:fine)]:opacity-0 [@media(pointer:fine)]:group-hover:opacity-100',
                   dir < 0 ? 'left-2' : 'right-2',
                 )}
@@ -148,18 +150,19 @@ export function ProductCard({
             <TLink
               to="/catalogo/$slug"
               params={{ slug: product.slug }}
-              className="btn-toy relative z-10 mt-2.5 h-10 w-full px-2 text-sm md:mt-3 md:h-11 md:text-[15px]"
+              className="btn-toy relative z-10 mt-2.5 h-11 w-full px-2 text-sm whitespace-nowrap md:mt-3 md:text-[15px]"
               data-variant="blanco"
               aria-label={`Elegir ${product.variants.label.toLowerCase()} de ${product.name}`}
               data-testid="choose-variant"
             >
-              Elegir {product.variants.label.toLowerCase()}
+              {/* En tarjetas de menos de ~130px "Elegir modelo" no cabe en una línea: se deja solo "Elegir" */}
+              Elegir<span className="max-[359px]:hidden"> {product.variants.label.toLowerCase()}</span>
             </TLink>
           ) : (
             <button
               type="button"
               onClick={() => addToCart(product)}
-              className="btn-toy relative z-10 mt-2.5 h-10 w-full px-2 text-sm whitespace-nowrap md:mt-3 md:h-11 md:text-[15px]"
+              className="btn-toy relative z-10 mt-2.5 h-11 w-full px-2 text-sm whitespace-nowrap md:mt-3 md:text-[15px]"
               data-variant={inCart ? 'morado' : undefined}
               aria-label={`Agregar ${product.name} al pedido`}
               data-testid="add-to-cart"

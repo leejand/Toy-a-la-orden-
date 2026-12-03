@@ -139,11 +139,20 @@ function Catalog() {
 
   return (
     <>
-      <section ref={hero} aria-labelledby="catalog-title" className="relative overflow-hidden px-4 pt-24 pb-4 md:px-8 md:pt-40 md:pb-14">
+      <section
+        ref={hero}
+        aria-labelledby="catalog-title"
+        className="relative overflow-hidden px-4 pt-24 pb-4 md:px-8 md:pt-40 md:pb-14 short-land:pt-24 short-land:pb-6"
+      >
         <div className="relative mx-auto flex max-w-7xl items-end justify-between gap-6">
           <div>
             <p className="text-xs font-semibold tracking-[0.3em] text-amarillo uppercase md:text-sm">Todos nuestros juguetes</p>
-            <h1 id="catalog-title" className="title-logo mt-1 flex text-[13vw] leading-none md:mt-2 md:text-[9rem]" aria-label="Catálogo">
+            {/* En celular horizontal el título a 9rem ocupaba toda la primera pantalla */}
+            <h1
+              id="catalog-title"
+              className="title-logo mt-1 flex text-[13vw] leading-none md:mt-2 md:text-[clamp(6rem,11vw,9rem)] short-land:text-[5rem]"
+              aria-label="Catálogo"
+            >
               {'Catálogo'.split('').map((ch, i) => (
                 <span key={i} data-cat-letter className="hero-letter" aria-hidden>
                   {ch}
@@ -158,7 +167,7 @@ function Catalog() {
             <img
               src={activeCategory?.mascot ?? '/brand/boxy/cool.webp'}
               alt=""
-              className="h-56 w-auto animate-bob drop-shadow-[0_10px_0_rgba(21,24,55,0.3)] lg:h-72"
+              className="h-56 w-auto animate-bob drop-shadow-[0_10px_0_rgba(21,24,55,0.3)] lg:h-72 short-land:h-36"
             />
           </div>
         </div>
@@ -224,7 +233,7 @@ function Catalog() {
                 <button
                   type="button"
                   onClick={() => setQuery('')}
-                  className="absolute top-1/2 right-3 grid size-8 -translate-y-1/2 place-items-center rounded-full text-tinta hover:bg-tinta/10"
+                  className="absolute top-1/2 right-1.5 grid size-11 -translate-y-1/2 place-items-center rounded-full text-tinta hover:bg-tinta/10"
                   aria-label="Borrar búsqueda"
                 >
                   <X className="size-5" />
@@ -248,7 +257,7 @@ function Catalog() {
                     aria-current={active ? 'true' : undefined}
                     data-testid={`precio-${r.id}`}
                     className={cn(
-                      'inline-flex shrink-0 items-center gap-1.5 rounded-full border-[3px] border-tinta px-3.5 py-1.5 text-[15px] font-semibold whitespace-nowrap text-tinta transition-[background-color,translate] duration-200 hover:-translate-y-0.5',
+                      'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-[3px] border-tinta px-3.5 py-1.5 text-[15px] font-semibold whitespace-nowrap text-tinta transition-[background-color,translate] duration-200 hover:-translate-y-0.5',
                       active ? 'bg-amarillo' : 'bg-white',
                       !n && !active && 'opacity-60',
                     )}
@@ -341,7 +350,7 @@ function Catalog() {
               </div>
               <div className="mt-10 w-full text-left">
                 <h2 className="mb-5 font-display text-3xl text-white">Los favoritos de Boxy</h2>
-                <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+                <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
                   {featuredProducts.slice(0, 4).map((p, i) => (
                     <li key={p.id} className="flex">
                       <ProductCard product={p} index={i} className="w-full" />
@@ -351,7 +360,7 @@ function Catalog() {
               </div>
             </div>
           ) : (
-            <ul key={filterKey} className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:mt-6 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4" data-testid="product-grid">
+            <ul key={filterKey} className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 md:mt-6 md:grid-cols-3 lg:gap-6 xl:grid-cols-4" data-testid="product-grid">
               {results.map((p, i) => (
                 <li key={p.id} className="flex">
                   <ProductCard product={p} index={i} eager={i < 4} hideCategory={!!search.cat} className="w-full" />

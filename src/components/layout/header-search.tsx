@@ -52,13 +52,14 @@ export function HeaderSearch() {
           side="top"
           data-lenis-prevent
           data-testid="search-sheet"
-          className="surface-light max-h-[85vh] gap-0 overflow-y-auto border-b-[3px] border-tinta bg-crema p-0 text-tinta [&>button]:top-4 [&>button]:right-4 [&>button]:grid [&>button]:size-10 [&>button]:place-items-center [&>button]:rounded-full [&>button]:border-[3px] [&>button]:border-tinta [&>button]:bg-white [&>button]:opacity-100"
+          className="surface-light max-h-[85svh] gap-0 overflow-y-auto border-b-[3px] border-tinta bg-crema p-0 text-tinta [&>button]:top-[max(1rem,env(safe-area-inset-top))] [&>button]:right-[max(1rem,env(safe-area-inset-right))] [&>button]:grid [&>button]:size-11 [&>button]:place-items-center [&>button]:rounded-full [&>button]:border-[3px] [&>button]:border-tinta [&>button]:bg-white [&>button]:opacity-100"
         >
-          <div className="mx-auto w-full max-w-3xl px-4 pt-5 pb-6 md:px-6">
-            <SheetTitle className="font-display text-2xl text-morado">¿Qué juguete buscas?</SheetTitle>
+          <div className="mx-auto w-full max-w-3xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-6 md:px-6">
+            {/* pr: el título no pasa por debajo del botón de cerrar en celulares angostos */}
+            <SheetTitle className="pr-14 font-display text-2xl text-morado">¿Qué juguete buscas?</SheetTitle>
             <SheetDescription className="sr-only">Escribe para ver sugerencias; Enter muestra todos los resultados.</SheetDescription>
             <form
-              className="relative mt-3 pr-12"
+              className="relative mt-3"
               role="search"
               onSubmit={(e) => {
                 e.preventDefault()
@@ -89,7 +90,7 @@ export function HeaderSearch() {
                         to="/catalogo"
                         search={{ cat: c.id }}
                         onClick={() => setOpen(false)}
-                        className="inline-flex items-center gap-2 rounded-full border-[3px] border-tinta bg-white py-1 pr-4 pl-1 text-base font-semibold"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full border-[3px] border-tinta bg-white py-1 pr-4 pl-1 text-base font-semibold"
                       >
                         <span className="grid size-8 place-items-center overflow-hidden rounded-full border-2 border-tinta" style={{ backgroundColor: c.color }}>
                           <img src={c.mascot} alt="" className="h-9 w-auto translate-y-1" />

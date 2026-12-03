@@ -30,6 +30,9 @@ import { cn } from '@/lib/utils'
 import { buildProductQuestion, whatsappUrl } from '@/lib/whatsapp'
 import { absoluteUrl, site } from '@/config/site'
 
+/** Migas de pan: zona táctil de 44px de alto sin cambiar el aspecto del texto */
+const crumbClass = 'relative hover:text-amarillo hover:underline after:absolute after:-inset-x-1 after:-inset-y-3'
+
 export const Route = createFileRoute('/catalogo/$slug')({
   loader: ({ params }) => {
     const product = getProduct(params.slug)
@@ -135,18 +138,18 @@ function ProductDetail({ product }: { product: Product }) {
 
   return (
     <div ref={page}>
-      <section className="px-4 pt-24 pb-16 md:px-8 md:pt-36 md:pb-24">
+      <section className="px-4 pt-24 pb-16 md:px-8 md:pt-36 md:pb-24 short-land:pt-24">
         <div className="mx-auto max-w-7xl">
           <nav aria-label="Ruta de navegación" className="mb-4 text-base md:mb-6">
             <ol className="flex flex-wrap items-center gap-1 text-white">
               <li>
-                <TLink to="/" activeOptions={{ exact: true }} className="hover:text-amarillo hover:underline">
+                <TLink to="/" activeOptions={{ exact: true }} className={crumbClass}>
                   Inicio
                 </TLink>
                 <ChevronRight className="ml-1 inline size-4" aria-hidden />
               </li>
               <li>
-                <TLink to="/catalogo" activeOptions={{ exact: true }} className="hover:text-amarillo hover:underline">
+                <TLink to="/catalogo" activeOptions={{ exact: true }} className={crumbClass}>
                   Catálogo
                 </TLink>
                 <ChevronRight className="ml-1 inline size-4" aria-hidden />
@@ -156,7 +159,7 @@ function ProductDetail({ product }: { product: Product }) {
                   to="/catalogo"
                   search={{ cat: product.category }}
                   activeOptions={{ exact: true }}
-                  className="font-semibold hover:text-amarillo hover:underline"
+                  className={cn(crumbClass, 'font-semibold')}
                 >
                   {category?.short}
                 </TLink>
@@ -169,9 +172,11 @@ function ProductDetail({ product }: { product: Product }) {
             </ol>
           </nav>
 
-          <div className="grid grid-cols-1 items-start gap-6 md:gap-10 lg:grid-cols-2 lg:gap-16">
-            {/* Galería */}
-            <div ref={visual} className="relative min-w-0">
+          {/* En celular horizontal galería e información van lado a lado: apiladas, la foto cuadrada medía
+              más que la pantalla entera */}
+          <div className="grid grid-cols-1 items-start gap-6 md:gap-10 lg:grid-cols-2 lg:gap-16 short-land:grid-cols-2 short-land:gap-8">
+            {/* Galería (en tablet vertical se limita para no ocupar toda la pantalla) */}
+            <div ref={visual} className="relative mx-auto w-full max-w-xl min-w-0 lg:max-w-none short-land:max-w-none">
               <div data-pd-art>
                 <ProductGallery key={product.id} product={product}>
                   {product.badge && <ProductBadge product={product} className="absolute top-5 right-5 scale-125" />}
@@ -188,7 +193,7 @@ function ProductDetail({ product }: { product: Product }) {
             </div>
 
             {/* Información */}
-            <div>
+            <div className="min-w-0">
               <TLink
                 to="/catalogo"
                 search={{ cat: product.category }}
@@ -199,7 +204,10 @@ function ProductDetail({ product }: { product: Product }) {
                 </span>
                 {category?.name}
               </TLink>
-              <h1 className="font-display text-4xl leading-[1.05] text-white md:mt-4 md:text-6xl" data-testid="product-title">
+              <h1
+                className="font-display text-[clamp(2rem,10vw,2.25rem)] leading-[1.05] break-words text-white md:mt-4 md:text-6xl short-land:text-4xl"
+                data-testid="product-title"
+              >
                 {product.name}
               </h1>
               <div className="mt-3 flex flex-wrap items-end gap-x-3 gap-y-1 md:mt-6">
@@ -236,9 +244,15 @@ function ProductDetail({ product }: { product: Product }) {
                 />
               )}
 
+              {/* Cantidad y botón en una sola fila desde 360px (antes el botón saltaba a otra línea) */}
               <div ref={buyBox} className="mt-6 flex flex-wrap items-center gap-3 md:mt-8 md:gap-4">
                 <QtyStepper value={qty} onChange={setQty} label={product.name} />
-                <button type="button" className="btn-toy h-16 flex-1 px-8 text-xl sm:flex-none" onClick={() => add()} data-testid="pdp-add">
+                <button
+                  type="button"
+                  className="btn-toy h-16 flex-1 px-5 text-lg whitespace-nowrap sm:flex-none sm:px-8 sm:text-xl"
+                  onClick={() => add()}
+                  data-testid="pdp-add"
+                >
                   ¡Lo quiero!
                 </button>
               </div>
@@ -247,17 +261,20 @@ function ProductDetail({ product }: { product: Product }) {
                   href={questionUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-toy h-13 flex-1 px-6 text-base sm:flex-none"
+                  className="btn-toy h-13 flex-1 px-4 text-base whitespace-nowrap sm:flex-none sm:px-6"
                   data-variant="whatsapp"
+                  aria-label="Preguntar por WhatsApp"
                 >
-                  <WhatsAppIcon className="size-5" /> Preguntar por WhatsApp
+                  {/* En celulares angostos "Preguntar por WhatsApp" partía el botón en dos líneas */}
+                  <WhatsAppIcon className="size-5 shrink-0" /> Preguntar<span className="max-[399px]:hidden"> por WhatsApp</span>
                 </a>
                 <button type="button" onClick={share} className="btn-toy h-13 px-5 text-base" data-variant="blanco" aria-label={`Compartir ${product.name}`}>
                   <Share2 className="size-5" aria-hidden /> <span className="max-sm:sr-only">Compartir</span>
                 </button>
               </div>
 
-              <ul className="mt-8 grid gap-3 sm:grid-cols-3 md:mt-10">
+              {/* 3 columnas solo cuando hay ancho: en la columna de 1024px quedaban de ~140px y el texto se partía en 4 líneas */}
+              <ul className="mt-8 grid gap-3 sm:grid-cols-3 md:mt-10 lg:grid-cols-1 xl:grid-cols-3 short-land:grid-cols-1">
                 {[
                   { icon: Truck, title: 'Domicilios', text: `En ${site.city}` },
                   { icon: Store, title: 'Recoge en tienda', text: site.address.replace(/, Bogotá$/, '') },
@@ -277,14 +294,15 @@ function ProductDetail({ product }: { product: Product }) {
         </div>
       </section>
 
-      <section aria-labelledby="related-title" className="px-4 pt-6 pb-28 md:px-8 md:pb-24">
+      {/* pb: deja libre el espacio de la barra de compra móvil (más el área segura) */}
+      <section aria-labelledby="related-title" className="px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-8 md:pb-24">
         <div className="mx-auto max-w-7xl">
           <h2 id="related-title" data-reveal className="mb-6 font-display text-3xl text-white md:mb-10 md:text-6xl">
             También te puede gustar
           </h2>
-          <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:gap-6 xl:grid-cols-4">
             {related.map((p, i) => (
-              <li key={p.id} className={cn('flex', i === 3 && 'lg:max-xl:hidden')}>
+              <li key={p.id} className={cn('flex', i === 3 && 'md:max-xl:hidden')}>
                 <ProductCard product={p} index={i} className="w-full" />
               </li>
             ))}

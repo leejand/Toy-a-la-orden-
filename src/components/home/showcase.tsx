@@ -29,7 +29,7 @@ function ShowcaseItem({ product, index }: { product: Product; index: number }) {
   return (
     <article
       data-reveal={(index % 4) * 0.08}
-      className={cn('group flex flex-col items-center text-center', reversed ? 'md:mt-28' : 'md:mt-0')}
+      className={cn('group flex min-w-0 flex-col items-center text-center', reversed ? 'md:mt-28' : 'md:mt-0')}
       style={{ '--tilt': `${tilt}deg` } as CSSProperties}
       data-testid="showcase-item"
     >
@@ -58,8 +58,9 @@ function ShowcaseItem({ product, index }: { product: Product; index: number }) {
       <div className="mt-4 flex min-h-5 items-center gap-2 text-xs font-bold tracking-[0.2em] text-amarillo uppercase">
         {badge}
       </div>
-      <h3 className="mt-1 line-clamp-2 font-display text-lg leading-tight text-white md:text-xl">{product.name}</h3>
-      <p className="mt-1 font-display text-2xl text-amarillo md:text-3xl">{formatPrice(product.price)}</p>
+      {/* Tamaños fluidos: en 320px dos columnas de ~136px no alcanzan para "francotirador" ni "$ 260.000" a tamaño fijo */}
+      <h3 className="mt-1 line-clamp-2 max-w-full font-display text-[clamp(1rem,4.6vw,1.125rem)] leading-tight text-white md:text-xl">{product.name}</h3>
+      <p className="mt-1 font-display text-[clamp(1.25rem,6.4vw,1.5rem)] whitespace-nowrap text-amarillo md:text-3xl">{formatPrice(product.price)}</p>
       {product.variants ? (
         <TLink
           to="/catalogo/$slug"

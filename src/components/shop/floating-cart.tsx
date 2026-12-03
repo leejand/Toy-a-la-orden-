@@ -29,7 +29,9 @@ export function FloatingCart() {
   return (
     <div
       className={cn(
-        'pointer-events-none fixed right-4 bottom-4 z-40 md:right-6 md:bottom-6',
+        // Respeta el área segura (indicador de inicio del iPhone / notch en horizontal)
+        'pointer-events-none fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-40',
+        'md:right-[max(1.5rem,env(safe-area-inset-right))] md:bottom-[max(1.5rem,env(safe-area-inset-bottom))]',
         // En la ficha móvil la barra de compra ocupa ese lugar (el carrito sigue en el header)
         pathname.startsWith('/catalogo/') && 'max-md:hidden',
       )}

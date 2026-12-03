@@ -99,13 +99,13 @@ function CartPage() {
 
   return (
     <>
-      <section className="px-4 pt-32 pb-8 md:px-8 md:pt-40 md:pb-12">
+      <section className="px-4 pt-28 pb-8 sm:pt-32 md:px-8 md:pt-40 md:pb-12 short-land:pt-24">
         <div className="mx-auto flex max-w-7xl items-end justify-between gap-6">
           <div>
             <TLink to="/catalogo" className="inline-flex min-h-11 items-center gap-2 text-lg font-semibold text-white hover:underline">
               <ArrowLeft className="size-5" /> Seguir eligiendo
             </TLink>
-            <h1 className="title-logo mt-3 text-6xl md:text-8xl">Mi pedido</h1>
+            <h1 className="title-logo mt-3 text-[clamp(3rem,15vw,3.75rem)] md:text-8xl">Mi pedido</h1>
             <p className="mt-3 text-lg text-white/90 md:text-xl">
               {count === 0 ? 'Tu caja está vacía por ahora.' : `${count} juguete${count === 1 ? '' : 's'} en tu caja`}
             </p>
@@ -161,22 +161,29 @@ function CartPage() {
             </div>
           </div>
         ) : (
-          <div className="mx-auto grid max-w-7xl items-start gap-10 lg:grid-cols-[1.25fr_1fr]">
+          // minmax(0, …): sin él la columna de la lista crecía con su contenido y aplastaba el formulario a 1024px
+          <div className="mx-auto grid max-w-7xl items-start gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
             {/* Lista */}
-            <div>
-              <ul className="space-y-4" aria-label="Juguetes en tu pedido">
+            <div className="min-w-0">
+              {/* @container: cada línea se acomoda según el ancho de la lista, no del viewport.
+                  Angosta: foto + nombre + basura arriba y cantidad + subtotal abajo. Ancha: todo en una fila. */}
+              <ul className="@container space-y-4" aria-label="Juguetes en tu pedido">
                 {items.map(({ key, product, qty, lineTotal, variant, label }) => (
-                  <li key={key} className="sticker-card flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap" data-testid="cart-page-line">
+                  <li
+                    key={key}
+                    className="sticker-card grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 p-3 @lg:grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] @lg:gap-x-4 @lg:p-4"
+                    data-testid="cart-page-line"
+                  >
                     <TLink
                       to="/catalogo/$slug"
                       params={{ slug: product.slug }}
-                      className="size-24 shrink-0 overflow-hidden rounded-2xl border-[3px] border-tinta bg-white"
+                      className="size-20 shrink-0 overflow-hidden rounded-2xl border-[3px] border-tinta bg-white @lg:size-24"
                       aria-label={`Ver ${product.name}`}
                     >
                       <ProductVisual product={product} sizes="96px" alt="" />
                     </TLink>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-display text-xl text-morado">{product.name}</p>
+                    <div className="min-w-0">
+                      <p className="font-display text-lg leading-tight break-words text-morado @lg:text-xl">{product.name}</p>
                       {variant && product.variants && (
                         <p className="text-base font-semibold text-tinta">
                           {product.variants.label}: {variant}
@@ -186,24 +193,24 @@ function CartPage() {
                         {formatPrice(product.price)} c/u · {getCategory(product.category)?.short}
                       </p>
                     </div>
-                    <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
+                    <button
+                      type="button"
+                      onClick={() => cart.remove(key)}
+                      className="-mt-1 -mr-1 grid size-11 place-items-center self-start rounded-full text-rojo hover:bg-rojo/10 @lg:order-last @lg:m-0 @lg:self-center"
+                      aria-label={`Quitar ${label} del pedido`}
+                    >
+                      <Trash2 className="size-5" />
+                    </button>
+                    <div className="col-span-3 flex items-center justify-between gap-3 @lg:contents">
                       <QtyStepper value={qty} label={label} onChange={(n) => cart.setQty(key, n)} />
-                      <p className="min-w-28 text-right font-display text-xl">{formatPrice(lineTotal)}</p>
-                      <button
-                        type="button"
-                        onClick={() => cart.remove(key)}
-                        className="grid size-10 place-items-center rounded-full text-rojo hover:bg-rojo/10"
-                        aria-label={`Quitar ${label} del pedido`}
-                      >
-                        <Trash2 className="size-5" />
-                      </button>
+                      <p className="text-right font-display text-lg whitespace-nowrap @sm:text-xl @lg:min-w-28">{formatPrice(lineTotal)}</p>
                     </div>
                   </li>
                 ))}
               </ul>
-              <div className="mt-6 flex items-center justify-between rounded-[24px] border-[3px] border-tinta bg-amarillo px-6 py-5 shadow-[0_6px_0_0_#151837]">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 rounded-[24px] border-[3px] border-tinta bg-amarillo px-5 py-4 shadow-[0_6px_0_0_#151837] sm:px-6 sm:py-5">
                 <span className="font-display text-2xl text-tinta">Total</span>
-                <span className="font-display text-4xl text-morado" data-testid="cart-page-total">
+                <span className="font-display text-[clamp(1.75rem,9vw,2.25rem)] whitespace-nowrap text-morado" data-testid="cart-page-total">
                   {formatPrice(total)}
                 </span>
               </div>
@@ -216,7 +223,9 @@ function CartPage() {
             <form
               onSubmit={handleSubmit(onSubmit)}
               noValidate
-              className="sticker-card space-y-5 p-6 md:p-8 lg:sticky lg:top-28"
+              // @container: los radios y la dirección van en 2 columnas solo si el formulario es ancho.
+              // Sticky solo en pantallas altas: con ~1000px de formulario, en 1440×900 o 1024×768 el botón de enviar quedaba fuera de la pantalla.
+              className="@container sticker-card min-w-0 space-y-5 p-5 sm:p-6 md:p-8 [@media(min-width:1024px)_and_(min-height:1100px)]:sticky [@media(min-width:1024px)_and_(min-height:1100px)]:top-24"
               aria-labelledby="checkout-title"
               data-testid="checkout-form"
             >
@@ -267,7 +276,7 @@ function CartPage() {
                   control={control}
                   name="delivery"
                   render={({ field }) => (
-                    <RadioGroup value={field.value} onValueChange={field.onChange} className="grid gap-3 sm:grid-cols-2">
+                    <RadioGroup value={field.value} onValueChange={field.onChange} className="grid gap-3 @md:grid-cols-2">
                       {deliveryOptions.map((o) => (
                         <Label
                           key={o.value}
@@ -290,7 +299,7 @@ function CartPage() {
               </fieldset>
 
               {delivery === 'domicilio' && (
-                <div className="grid gap-5 animate-in fade-in slide-in-from-top-2 sm:grid-cols-[1.4fr_1fr]">
+                <div className="grid gap-5 animate-in fade-in slide-in-from-top-2 @md:grid-cols-[1.4fr_1fr]">
                   <div>
                     <Label htmlFor="address" className="mb-2 text-lg font-semibold">
                       Dirección *

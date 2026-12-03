@@ -93,7 +93,7 @@ export function About() {
           <p data-reveal className="text-sm font-bold tracking-[0.3em] text-amarillo uppercase">
             ¿Quiénes somos?
           </p>
-          <h2 id="about-title" data-reveal="0.05" className="mt-4 font-display text-5xl leading-[1.02] text-white md:text-6xl">
+          <h2 id="about-title" data-reveal="0.05" className="mt-4 font-display text-[clamp(2.5rem,12vw,3rem)] leading-[1.02] text-white md:text-6xl">
             La diversión, a tu servicio
           </h2>
           <p data-reveal="0.1" className="mt-6 text-xl leading-relaxed text-white/90">
@@ -113,10 +113,11 @@ export function About() {
         </div>
       </div>
 
-      <ul className="mx-auto mt-24 grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+      <ul className="mx-auto mt-24 grid max-w-6xl grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4">
         {personality.map((p, i) => (
-          <li key={p.title} data-reveal={i * 0.08} className="border-t-2 border-white/25 pt-5">
-            <p className="font-display text-2xl text-amarillo">{p.title}</p>
+          <li key={p.title} data-reveal={i * 0.08} className="min-w-0 border-t-2 border-white/25 pt-5">
+            {/* Fluido: "Imaginativa" a 24px no cabía en media columna de 320px y ensanchaba toda la página */}
+            <p className="font-display text-[clamp(1.1rem,5.6vw,1.5rem)] text-amarillo">{p.title}</p>
             <p className="mt-2 text-base leading-snug text-white/85">{p.text}</p>
           </li>
         ))}

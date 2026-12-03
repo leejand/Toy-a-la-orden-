@@ -113,7 +113,9 @@ export function Hero() {
       ref={root}
       aria-labelledby="hero-title"
       data-hero
-      className="relative h-[100svh] min-h-[640px] overflow-hidden md:min-h-[720px]"
+      // --hero-h: alto real del hero (mínimo 640/720px; en celular horizontal basta con 480px para que el logo
+      // quepa completo en la primera pantalla). El lienzo del logo se dimensiona con esa misma variable.
+      className="relative h-[var(--hero-h)] overflow-hidden [--hero-h:max(100svh,640px)] md:[--hero-h:max(100svh,720px)] short-land:[--hero-h:max(100svh,480px)]"
     >
       <Clouds items={topClouds} duration={46} />
 
@@ -140,8 +142,10 @@ export function Hero() {
         saltar y seguir caminando por la página.
         Todas las capas comparten el mismo lienzo (1400×1591; el logo ocupa la parte de abajo).
       */}
-      <div className="absolute inset-x-0 top-[88px] bottom-[12%] flex items-center justify-center md:top-[100px]">
-        <div data-depth="0.3" className="relative aspect-[1400/1591] w-[min(88vw,720px,calc((88svh-96px)/1.14))]">
+      {/* El lienzo se limita por ancho y por el alto del hero: el logo termina antes de las nubes de abajo (~80%)
+          y nunca se mete bajo el header, también en pantallas bajas/anchas y en horizontal */}
+      <div className="absolute inset-x-0 top-[88px] bottom-[18%] flex items-center justify-center md:top-[100px]">
+        <div data-depth="0.3" className="relative aspect-[1400/1591] w-[min(88vw,720px,calc((var(--hero-h)*0.82-112px)/1.14))]">
           {/* Brazos de goma mientras se empuja: van del cuerpo a los guantes agarrados a las letras
               (el derecho por detrás del cuerpo y el izquierdo por delante, como en el Boxy normal) */}
           <ClimbArm side="r" />
@@ -193,9 +197,13 @@ export function Hero() {
       </div>
 
       {/* Tagline mínima */}
-      <div data-hero-tagline className="absolute bottom-6 left-4 z-20 hidden md:bottom-9 md:left-8 md:block">
-        <p className="text-sm font-semibold tracking-[0.3em] text-white uppercase">Juguetería · Bogotá</p>
-        <p className="mt-1 font-display text-xl text-amarillo">¡Tu juguete favorito, a la orden!</p>
+      {/* Contorno tinta (como sticker) para que se lea aunque pase una nube blanca por detrás */}
+      <div
+        data-hero-tagline
+        className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-4 z-20 hidden [paint-order:stroke_fill] md:bottom-9 md:left-8 md:block"
+      >
+        <p className="text-sm font-semibold tracking-[0.3em] text-white uppercase [-webkit-text-stroke:3px_#151837]">Juguetería · Bogotá</p>
+        <p className="mt-1 font-display text-xl text-amarillo [-webkit-text-stroke:5px_#151837]">¡Tu juguete favorito, a la orden!</p>
       </div>
     </section>
   )

@@ -37,14 +37,17 @@ export function CartSheet() {
               : document.querySelector<HTMLElement>('[data-testid=open-cart]')
           target?.focus({ preventScroll: true })
         }}
-        className="surface-light w-full gap-0 border-l-[3px] border-tinta bg-crema text-tinta p-0 sm:max-w-md [&>button]:top-5 [&>button]:right-5 [&>button]:grid [&>button]:size-10 [&>button]:place-items-center [&>button]:rounded-full [&>button]:border-[3px] [&>button]:border-tinta [&>button]:bg-white [&>button]:opacity-100 [&>button>svg]:size-5"
+        // En celular horizontal (pantalla baja) todo el cajón se desplaza junto: con la lista y el pie fijos
+        // al lienzo apenas quedaban ~30px para ver los juguetes
+        className="surface-light w-full gap-0 border-l-[3px] border-tinta bg-crema text-tinta p-0 short-land:overflow-y-auto short-land:overscroll-contain sm:max-w-md [&>button]:top-[max(1.25rem,env(safe-area-inset-top))] [&>button]:right-[max(1.25rem,env(safe-area-inset-right))] [&>button]:grid [&>button]:size-11 [&>button]:place-items-center [&>button]:rounded-full [&>button]:border-[3px] [&>button]:border-tinta [&>button]:bg-white [&>button]:opacity-100 [&>button>svg]:size-5"
       >
-        <SheetHeader className="bg-pelota relative overflow-hidden border-b-[3px] border-tinta px-5 pt-5 pb-4">
+        {/* pr: el título no queda debajo del botón de cerrar en 320px */}
+        <SheetHeader className="bg-pelota relative shrink-0 overflow-hidden border-b-[3px] border-tinta pt-[max(1.25rem,env(safe-area-inset-top))] pr-16 pb-4 pl-5 short-land:pt-3 short-land:pb-3">
           <div className="flex items-end gap-3">
-            <img src="/brand/boxy/celebrando.webp" alt="" className="-mb-4 h-20 w-auto animate-bob" />
-            <div>
-              <SheetTitle className="title-logo-sm text-3xl text-amarillo">Tu pedido</SheetTitle>
-              <SheetDescription className="text-base font-medium text-white/90">
+            <img src="/brand/boxy/celebrando.webp" alt="" className="-mb-4 h-16 w-auto shrink-0 animate-bob sm:h-20 short-land:h-14" />
+            <div className="min-w-0">
+              <SheetTitle className="title-logo-sm text-[clamp(1.6rem,8.5vw,1.875rem)] whitespace-nowrap text-amarillo">Tu pedido</SheetTitle>
+              <SheetDescription className="text-sm font-medium text-white/90 sm:text-base">
                 {count === 0 ? 'Tu caja de juguetes está vacía' : `${count} juguete${count === 1 ? '' : 's'} en tu caja`}
               </SheetDescription>
             </div>
@@ -62,7 +65,7 @@ export function CartSheet() {
           </div>
         ) : (
           <>
-            <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 short-land:flex-none short-land:overflow-visible">
               <ul className="space-y-3" aria-label="Juguetes en tu pedido">
                 {items.map(({ key, product, qty, lineTotal, variant, label }) => (
                   <li
@@ -102,8 +105,9 @@ export function CartSheet() {
               </ul>
               <CartUpsells cartProducts={items.map((i) => i.product)} compact />
             </div>
-            <div className="space-y-3 border-t-[3px] border-tinta bg-white px-5 pt-4 pb-5">
-              <div className="flex items-baseline justify-between">
+            {/* Pie compacto: en celulares bajos (320×640) dejaba poco espacio para la lista */}
+            <div className="shrink-0 space-y-2.5 border-t-[3px] border-tinta bg-white px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:space-y-3 sm:px-5 sm:pt-4">
+              <div className="flex items-baseline justify-between gap-3">
                 <span className="text-lg font-semibold">Total</span>
                 <span className="font-display text-3xl text-morado" data-testid="cart-total">
                   {formatPrice(total)}
@@ -112,7 +116,7 @@ export function CartSheet() {
               <p className="text-sm text-tinta/75">El valor del domicilio se confirma por WhatsApp.</p>
               <TLink
                 to="/carrito"
-                className="btn-toy h-14 w-full text-lg"
+                className="btn-toy h-13 w-full text-lg sm:h-14"
                 onClick={() => cart.close()}
                 data-testid="checkout-link"
               >
@@ -128,7 +132,9 @@ export function CartSheet() {
                 <WhatsAppIcon className="size-5" />
                 Pedir rápido por WhatsApp
               </a>
-              <p className="text-center text-xs text-tinta/75">El pedido rápido va sin datos de entrega: los acordamos por chat.</p>
+              <p className="text-center text-xs text-tinta/75 [@media(orientation:portrait)_and_(max-height:700px)]:hidden">
+                El pedido rápido va sin datos de entrega: los acordamos por chat.
+              </p>
             </div>
           </>
         )}

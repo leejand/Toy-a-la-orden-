@@ -47,25 +47,27 @@ export function Footer() {
             height={283}
             className="relative z-10 -mb-6 h-40 w-auto animate-bob md:h-52"
           />
-          <div className="relative -rotate-3 border-[4px] border-tinta bg-rojo px-8 py-6 text-center shadow-[0_10px_0_0_#151837] md:px-14 md:py-8">
+          {/* Tamaño fluido: a 320px el texto a 30px hacía el ticket más ancho que la pantalla y se recortaba */}
+          <div className="relative mx-4 -rotate-3 border-[4px] border-tinta bg-rojo px-6 py-6 text-center shadow-[0_10px_0_0_#151837] sm:px-8 md:px-14 md:py-8">
             <span className="absolute top-3 left-3 size-5 border-t-4 border-l-4 border-amarillo" aria-hidden />
             <span className="absolute top-3 right-3 size-5 border-t-4 border-r-4 border-amarillo" aria-hidden />
             <span className="absolute bottom-3 left-3 size-5 border-b-4 border-l-4 border-amarillo" aria-hidden />
             <span className="absolute right-3 bottom-3 size-5 border-r-4 border-b-4 border-amarillo" aria-hidden />
-            <p className="font-display text-3xl leading-none text-amarillo md:text-5xl">¡Gracias por jugar</p>
-            <p className="font-display text-3xl leading-none text-amarillo md:text-5xl">con nosotros!</p>
+            <p className="font-display text-[clamp(1.2rem,6.3vw,1.875rem)] leading-none whitespace-nowrap text-amarillo md:text-5xl">¡Gracias por jugar</p>
+            <p className="font-display text-[clamp(1.2rem,6.3vw,1.875rem)] leading-none whitespace-nowrap text-amarillo md:text-5xl">con nosotros!</p>
           </div>
           <StarSticker className="absolute -top-2 -left-10 size-12 animate-wiggle" />
         </div>
       </div>
 
       {/* Datos de contacto */}
-      <div className="relative pb-24 text-white md:pb-0">
+      {/* Espacio abajo para que el botón flotante / barra de compra no tapen el pie (más el área segura) */}
+      <div className="relative pb-[calc(6rem+env(safe-area-inset-bottom))] text-white md:pb-0">
         <div className="mx-auto max-w-7xl px-4 md:px-6" aria-hidden>
           <div className="rule" />
         </div>
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-[1.1fr_1fr_1fr] md:px-6">
-          <div className="flex flex-col items-start gap-4">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-2 md:px-6 lg:grid-cols-[1.1fr_1fr_1fr]">
+          <div className="flex flex-col items-start gap-4 md:col-span-2 lg:col-span-1">
             <img
               src="/brand/logo/logo_color_transparente.webp"
               alt="Toy a la Orden"
@@ -117,13 +119,13 @@ export function Footer() {
               </a>
             </div>
             <nav aria-label="Pie de página" className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-lg">
-              <TLink to="/" className="inline-block py-2 underline-offset-4 hover:underline">
+              <TLink to="/" className="inline-block min-w-11 py-2 underline-offset-4 hover:underline">
                 Inicio
               </TLink>
-              <TLink to="/catalogo" className="inline-block py-2 underline-offset-4 hover:underline">
+              <TLink to="/catalogo" className="inline-block min-w-11 py-2 underline-offset-4 hover:underline">
                 Catálogo
               </TLink>
-              <TLink to="/carrito" className="inline-block py-2 underline-offset-4 hover:underline">
+              <TLink to="/carrito" className="inline-block min-w-11 py-2 underline-offset-4 hover:underline">
                 Mi pedido
               </TLink>
             </nav>

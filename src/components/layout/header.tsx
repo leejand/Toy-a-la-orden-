@@ -106,7 +106,8 @@ export function Header() {
         hidden && !menuOpen && '-translate-y-[120%]',
       )}
     >
-      <div className="mx-auto max-w-7xl px-4 pt-3 md:px-6">
+      {/* Márgenes con el área segura (notch en horizontal / barra de estado con viewport-fit=cover) */}
+      <div className="mx-auto max-w-7xl pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] md:pr-[max(1.5rem,env(safe-area-inset-right))] md:pl-[max(1.5rem,env(safe-area-inset-left))]">
         <nav
           aria-label="Principal"
           className={cn(
@@ -188,7 +189,8 @@ export function Header() {
           ref={menuRef}
           id="mobile-menu"
           hidden={!menuOpen}
-          className="mt-3 overflow-hidden rounded-[28px] border-2 border-white/25 bg-pelota p-4 md:hidden"
+          // En pantallas bajas el menú se desplaza por dentro en vez de salirse por abajo
+          className="mt-3 max-h-[calc(100svh-6.5rem)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[28px] border-2 border-white/25 bg-pelota p-4 md:hidden"
           data-lenis-prevent
         >
           <ul className="flex flex-col gap-2" onClick={() => setMenuOpen(false)}>

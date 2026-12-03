@@ -15,7 +15,7 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { title: `${site.name} · Juguetería en ${site.city}` },
       { name: 'description', content: site.description },
       { name: 'theme-color', content: '#0070D6' },
@@ -56,7 +56,12 @@ function RootLayout() {
         <Footer />
         <CartSheet />
         <FloatingCart />
-        <Toaster position="bottom-center" offset={96} mobileOffset={{ bottom: 84 }} />
+        {/* Los toasts quedan por encima del botón flotante y de la barra de compra móvil (más el área segura) */}
+        <Toaster
+          position="bottom-center"
+          offset={{ bottom: 'calc(96px + env(safe-area-inset-bottom))' }}
+          mobileOffset={{ bottom: 'calc(92px + env(safe-area-inset-bottom))', left: 12, right: 12 }}
+        />
       </PageTransitionProvider>
     </SmoothScroll>
   )

@@ -32,7 +32,7 @@ export function MobileBuyBar({
   return (
     <div
       className={cn(
-        'fixed inset-x-0 bottom-0 z-40 border-t-[3px] border-tinta bg-crema px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] text-tinta transition-transform duration-300 ease-[var(--ease-out-expo)] md:hidden',
+        'fixed inset-x-0 bottom-0 z-40 border-t-[3px] border-tinta bg-crema pt-2.5 pr-[max(0.75rem,env(safe-area-inset-right))] pb-[calc(0.625rem+env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] text-tinta transition-transform duration-300 ease-[var(--ease-out-expo)] md:hidden',
         visible ? 'translate-y-0' : 'pointer-events-none translate-y-full',
       )}
       aria-hidden={!visible}
