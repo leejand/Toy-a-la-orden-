@@ -11,7 +11,15 @@ export default defineConfig({
     tsconfigPaths({ projects: ['./tsconfig.json'] }),
     tailwindcss(),
     tanstackStart(),
-    nitro({ preset: 'node-server' }),
+    // En Vercel (VERCEL=1 durante el build) genera la salida para Vercel; en local, un servidor Node
+    nitro({
+      preset: process.env.VERCEL ? 'vercel' : 'node-server',
+      routeRules: {
+        // Fotos y marca: no llevan hash en el nombre, se cachean una semana y se revalidan en segundo plano
+        '/productos/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
+        '/brand/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
+      },
+    }),
     viteReact(),
   ],
 })

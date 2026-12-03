@@ -103,3 +103,28 @@ public/brand/              # logos, Boxy, la pandilla y patrones (del kit de mar
 - **Reveals y stickers que giran con el scroll** (`use-scroll-fx.ts`, atributos `data-reveal`, `data-pop`, `data-parallax`, `data-spin`, `data-grow`).
 - **Cierre:** ticket con Boxy celebrando y cintas diagonales cruzadas.
 - Se respeta `prefers-reduced-motion`.
+
+## Despliegue en Vercel
+
+El build detecta Vercel (variable `VERCEL=1`) y genera la salida para Vercel con Nitro (`preset: 'vercel'`); en local sigue generando un servidor Node (`.output/`).
+
+1. En [vercel.com](https://vercel.com) → **Add New… → Project** → importa el repositorio de GitHub.
+2. Framework preset: **Other** (o el que detecte). Build command: `vite build` (o `bun run build`). Install command: `bun install`. Output: lo maneja Nitro (no hay que configurarlo).
+3. Variables de entorno (Production y Preview):
+   - `VITE_WHATSAPP_NUMBER=573143494227` (número que recibe los pedidos a domicilio)
+   - `VITE_SITE_URL=https://toyalaorden.com`
+4. **Deploy**.
+
+### Dominio toyalaorden.com
+
+1. En el proyecto de Vercel → **Settings → Domains** → agrega `toyalaorden.com` y también `www.toyalaorden.com` (elige que `www` redirija a `toyalaorden.com`, o al revés).
+2. En el panel del proveedor donde compraste el dominio (DNS), crea los registros que Vercel te muestre. Normalmente:
+   - `A` · host `@` · valor `76.76.21.21`
+   - `CNAME` · host `www` · valor `cname.vercel-dns.com`
+   Borra otros registros `A`/`CNAME` antiguos de `@` y `www` (por ejemplo, los de "parqueo" del proveedor).
+   Alternativa: cambiar los *nameservers* del dominio a `ns1.vercel-dns.com` y `ns2.vercel-dns.com` (Vercel administra todo el DNS).
+3. Espera a que Vercel marque el dominio como **Valid Configuration** (de minutos a unas horas). El certificado HTTPS se emite solo.
+
+### Después de cambiar el catálogo
+
+`bun run catalog:import` regenera los productos y `public/sitemap.xml`. Haz commit y push: Vercel despliega solo.

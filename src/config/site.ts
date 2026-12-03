@@ -8,7 +8,7 @@ export const site = {
    * Dominio público (sin / final), ej. 'https://toyalaorden.com'. Hace falta para que la vista previa
    * al compartir por WhatsApp muestre la foto (og:image necesita URL absoluta). Variable VITE_SITE_URL.
    */
-  url: ((import.meta.env.VITE_SITE_URL as string | undefined) ?? '').replace(/\/+$/, ''),
+  url: ((import.meta.env.VITE_SITE_URL as string | undefined) || 'https://toyalaorden.com').replace(/\/+$/, ''),
   slogan: '¡Tu juguete favorito, a la orden!',
   city: 'Bogotá',
   description:
