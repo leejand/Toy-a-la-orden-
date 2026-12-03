@@ -46,7 +46,8 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        'group sticker-card relative flex flex-col overflow-hidden transition-[translate,box-shadow] duration-500 ease-[var(--ease-bounce)] hover:-translate-y-1.5 hover:shadow-[0_10px_0_0_#151837]',
+        // Tarjeta de vidrio (.glass-card en styles.css) con la foto en baldosa blanca adentro
+        'group glass-card relative flex flex-col overflow-hidden transition-[translate] duration-500 ease-[var(--ease-bounce)] hover:-translate-y-1.5',
         'animate-in fade-in slide-in-from-bottom-6 fill-mode-both duration-700',
         className,
       )}
@@ -54,11 +55,11 @@ export function ProductCard({
       data-testid="product-card"
     >
       {/* Foto en baldosa blanca (fondo blanco y marca de agua originales) */}
-      <div className="relative" onPointerMove={onPointerMove} onPointerLeave={(e) => e.pointerType === 'mouse' && setPhoto(0)}>
+      <div className="relative m-2 md:m-2.5" onPointerMove={onPointerMove} onPointerLeave={(e) => e.pointerType === 'mouse' && setPhoto(0)}>
         <TLink
           to="/catalogo/$slug"
           params={{ slug: product.slug }}
-          className="relative block aspect-square overflow-hidden border-b-[3px] border-tinta bg-white"
+          className="relative block aspect-square overflow-hidden rounded-[18px] border-2 border-tinta bg-white shadow-[0_4px_0_0_rgba(21,24,55,0.45)]"
           tabIndex={-1}
           aria-hidden
         >
@@ -126,14 +127,14 @@ export function ProductCard({
       </div>
       {product.badge && <ProductBadge product={product} className="absolute top-2 right-2 md:top-3 md:right-3" />}
 
-      <div className="flex flex-1 flex-col p-3 md:p-4">
+      <div className="flex flex-1 flex-col px-3 pt-1 pb-3 md:px-4 md:pb-4">
         {!hideCategory && (
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.1em] text-tinta/80 uppercase md:text-[13px]">
-            <span aria-hidden className="size-2 shrink-0 rounded-full border border-tinta md:size-2.5" style={{ backgroundColor: category?.color }} />
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.1em] text-white uppercase md:text-[13px]">
+            <span aria-hidden className="size-2 shrink-0 rounded-full border border-white md:size-2.5" style={{ backgroundColor: category?.color }} />
             {category?.short}
           </p>
         )}
-        <h3 className="mt-1 line-clamp-2 font-display text-[15px] leading-tight text-morado md:text-xl">
+        <h3 className="mt-1 line-clamp-2 font-display text-[15px] leading-tight text-white [text-shadow:0_2px_0_rgb(21_24_55/0.35)] md:text-xl">
           <TLink to="/catalogo/$slug" params={{ slug: product.slug }} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-4 focus-visible:after:ring-inset focus-visible:after:ring-pelota">
             {product.name}
           </TLink>
@@ -141,9 +142,12 @@ export function ProductCard({
 
         <div className="mt-auto pt-2 md:pt-3">
           <p className="leading-none">
-            {product.oldPrice && <span className="mr-1.5 text-sm text-tinta/70 line-through">{formatPrice(product.oldPrice)}</span>}
-            <span className="font-display text-lg whitespace-nowrap text-tinta md:text-2xl">{formatPrice(product.price)}</span>
-            {product.priceNote && <span className="ml-1 text-sm font-semibold text-tinta/75">{product.priceNote}</span>}
+            {product.oldPrice && <span className="mr-1.5 text-sm text-white line-through">{formatPrice(product.oldPrice)}</span>}
+            {/* Precio en etiqueta amarilla tipo sticker */}
+            <span className="inline-block -rotate-2 rounded-lg border-2 border-tinta bg-amarillo px-2 py-0.5 font-display text-base whitespace-nowrap text-tinta shadow-[0_3px_0_0_#151837] md:text-xl">
+              {formatPrice(product.price)}
+            </span>
+            {product.priceNote && <span className="ml-1.5 text-sm font-semibold text-white">{product.priceNote}</span>}
           </p>
 
           {product.variants ? (

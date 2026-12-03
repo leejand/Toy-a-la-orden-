@@ -20,6 +20,7 @@ import {
 } from '@/data/catalog'
 import { buildSearchQuestion, whatsappUrl } from '@/lib/whatsapp'
 import { site } from '@/config/site'
+import { Burst, Cloud, Confetti, Sparkle, Squiggle, StarSticker } from '@/components/fx/decor'
 import { cn } from '@/lib/utils'
 
 const sortOptions = [
@@ -144,8 +145,19 @@ function Catalog() {
         aria-labelledby="catalog-title"
         className="relative overflow-hidden px-4 pt-24 pb-4 md:px-8 md:pt-40 md:pb-14 short-land:pt-24 short-land:pb-6"
       >
+        {/* Decoración del manual de marca (no interactiva) */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <Confetti className="absolute top-[18%] left-[38%] hidden w-32 md:block" />
+          <Confetti className="absolute top-[10%] right-[3%] w-24 rotate-45 md:hidden" />
+          <div className="absolute top-[22%] -left-12 hidden w-48 opacity-90 lg:block">
+            <Cloud className="w-full" />
+          </div>
+          <StarSticker className="absolute bottom-[14%] left-[46%] hidden size-10 animate-spin-slow md:block" color="#FF8FB1" />
+          <StarSticker className="absolute top-[30%] right-[30%] hidden size-8 animate-wiggle lg:block" color="#92C918" />
+        </div>
+
         <div className="relative mx-auto flex max-w-7xl items-end justify-between gap-6">
-          <div>
+          <div className="relative">
             <p className="inline-block w-fit rounded-full bg-amarillo px-3 py-1 text-xs md:text-sm font-bold tracking-[0.2em] text-tinta uppercase">Todos nuestros juguetes</p>
             {/* En celular horizontal el título a 9rem ocupaba toda la primera pantalla */}
             <h1
@@ -159,21 +171,27 @@ function Catalog() {
                 </span>
               ))}
             </h1>
+            <Squiggle className="mt-1 h-3 w-[min(60vw,22rem)] md:h-4" />
+            <Sparkle className="absolute -top-2 -right-10 w-10 md:-right-14 md:w-14" />
             <p className="mt-4 hidden max-w-lg text-lg text-white md:block md:text-xl">
               Elige, agrega a tu caja y envía tu pedido por WhatsApp. ¡Así de fácil!
             </p>
           </div>
-          <div data-cat-mascot className="hidden md:block">
+          {/* Mascota sobre un estallido del color de la categoría (amarillo en "Todos") */}
+          <div data-cat-mascot className="relative hidden md:block">
+            <Burst color={activeCategory?.color ?? '#FDD501'} className="absolute top-1/2 left-1/2 size-[125%] -translate-x-1/2 -translate-y-1/2 animate-spin-slow [animation-duration:50s]" />
             <img
               src={activeCategory?.mascot ?? '/brand/boxy/cool.webp'}
               alt=""
-              className="h-56 w-auto animate-bob drop-shadow-[0_10px_0_rgba(21,24,55,0.3)] lg:h-72 short-land:h-36"
+              className="relative h-56 w-auto animate-bob drop-shadow-[0_10px_0_rgba(21,24,55,0.3)] lg:h-72 short-land:h-36"
             />
+            <img src="/brand/pandilla/dino_tito.webp" alt="" className="absolute -bottom-4 -left-24 h-28 w-auto -rotate-6 lg:h-32" />
           </div>
         </div>
       </section>
 
-      <section aria-label="Filtros y juguetes" className="min-h-[60vh] px-4 pt-4 pb-24 md:px-8">
+      {/* glass-backdrop: manchas de color que se ven a través de las tarjetas de vidrio */}
+      <section aria-label="Filtros y juguetes" className="glass-backdrop min-h-[60vh] px-4 pt-4 pb-24 md:px-8">
         <div className="mx-auto max-w-7xl">
           {/* Categorías */}
           <nav aria-label="Categorías" className="-mx-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] md:mx-0 md:px-0" data-lenis-prevent-wheel>
