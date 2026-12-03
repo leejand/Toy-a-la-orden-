@@ -19,15 +19,25 @@ export function Clouds({ items, className, duration = 38 }: CloudsProps) {
   useEffect(() => {
     const el = root.current
     if (!el || prefersReducedMotion()) return
+    const timelines: gsap.core.Timeline[] = []
     const ctx = gsap.context(() => {
       el.querySelectorAll<HTMLElement>('[data-cloud]').forEach((cloud, i) => {
         const w = cloud.getBoundingClientRect().width
         const tl = gsap.timeline({ repeat: -1 })
         tl.fromTo(cloud, { x: -w }, { x: () => window.innerWidth + w, ease: 'none', duration: duration * (0.7 + ((i * 37) % 10) / 15) })
         tl.progress(((i + 1) * 0.37) % 1)
+        timelines.push(tl)
       })
     }, el)
-    return () => ctx.revert()
+    // Fuera de pantalla las nubes se pausan (no escriben estilos en cada frame)
+    const io = new IntersectionObserver(([entry]) => {
+      for (const tl of timelines) tl.paused(!entry.isIntersecting)
+    })
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      ctx.revert()
+    }
   }, [duration])
 
   return (

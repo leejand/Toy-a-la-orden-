@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react'
-import { gsap, ScrollTrigger } from '@/lib/gsap'
+import { gsap, scheduleScrollRefresh } from '@/lib/gsap'
 import { prefersReducedMotion } from '@/components/fx/smooth-scroll'
 
 /**
@@ -88,7 +88,8 @@ export function useScrollFx(ref: RefObject<HTMLElement | null>, deps: unknown[] 
         })
       })
     }, root)
-    const refresh = () => ScrollTrigger.refresh()
+    // Cada sección que usa el hook pide un refresh al cargar imágenes/fuentes: se agrupan en uno solo
+    const refresh = () => scheduleScrollRefresh()
     window.addEventListener('load', refresh)
     document.fonts?.ready.then(refresh).catch(() => {})
     return () => {

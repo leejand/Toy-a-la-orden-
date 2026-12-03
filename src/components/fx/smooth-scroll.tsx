@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import Lenis from 'lenis'
-import { gsap, ScrollTrigger } from '@/lib/gsap'
+import { gsap, ScrollTrigger, scheduleScrollRefresh } from '@/lib/gsap'
 
 type ScrollApi = {
   lenis: Lenis | null
@@ -52,7 +52,10 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       ScrollTrigger.update()
     })
     const tick = (time: number) => instance.raf(time * 1000)
-    gsap.ticker.add(tick)
+    // Primero en el ticker (prioritize): Lenis mueve el scroll y ScrollTrigger lo lee con el layout limpio,
+    // antes de que tweens, marquesinas y Boxy escriban estilos en este frame. Si va al final (los hijos
+    // registran sus tickers antes que este efecto), esa lectura obliga a recalcular estilos a mitad de frame
+    gsap.ticker.add(tick, false, true)
     gsap.ticker.lagSmoothing(0)
     lenisRef.current = instance
     if (locks.current.size) instance.stop()
@@ -69,20 +72,15 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   // Recalcula los ScrollTrigger cuando cambia la altura de la página
   // (filtros del catálogo, imágenes que cargan, navegación atrás/adelante…)
   useEffect(() => {
-    let t = 0
     let lastHeight = 0
     const ro = new ResizeObserver(() => {
       const h = document.body.scrollHeight
       if (Math.abs(h - lastHeight) < 2) return
       lastHeight = h
-      window.clearTimeout(t)
-      t = window.setTimeout(() => ScrollTrigger.refresh(), 150)
+      scheduleScrollRefresh(150)
     })
     ro.observe(document.body)
-    return () => {
-      ro.disconnect()
-      window.clearTimeout(t)
-    }
+    return () => ro.disconnect()
   }, [])
 
   return <ScrollContext.Provider value={{ lenis, velocity, lockScroll }}>{children}</ScrollContext.Provider>

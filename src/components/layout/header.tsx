@@ -26,17 +26,23 @@ export function Header() {
   const cartBump = useRef<HTMLSpanElement>(null)
   /** Tras agregar al carrito, el header queda visible un momento */
   const pinnedUntil = useRef(0)
+  /** Último valor de `hidden` enviado a React (para no llamar a setState en cada evento de scroll) */
+  const hiddenNow = useRef(false)
   const menuBtn = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
 
-  // Ocultar al bajar, mostrar al subir
+  // Ocultar al bajar, mostrar al subir. Solo se llama a setState cuando el valor cambia
+  // (el evento llega en cada frame de scroll y no hace falta pasar por React en cada uno)
   useEffect(() => {
     let last = window.scrollY
+    let wasScrolled: boolean | null = null
     const onScroll = () => {
       const y = window.scrollY
-      setScrolled(y > 40)
+      const s = y > 40
+      if (s !== wasScrolled) setScrolled((wasScrolled = s))
       if (Math.abs(y - last) < 6) return
-      setHidden(y > last && y > 240 && Date.now() > pinnedUntil.current)
+      const h = y > last && y > 240 && Date.now() > pinnedUntil.current
+      if (h !== hiddenNow.current) setHidden((hiddenNow.current = h))
       last = y
     }
     onScroll()
@@ -48,6 +54,7 @@ export function Header() {
   useEffect(() => {
     const bump = () => {
       pinnedUntil.current = Date.now() + 2500
+      hiddenNow.current = false
       setHidden(false)
       if (prefersReducedMotion()) return
       // Se anima un envoltorio para no pisar el hover/active (transform) del botón
