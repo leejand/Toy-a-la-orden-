@@ -95,7 +95,7 @@ function ShowcaseItem({ product, index }: { product: Product; index: number }) {
           to="/catalogo/$slug"
           params={{ slug: product.slug }}
           className="btn-toy mt-4 h-11 px-5 text-[15px]"
-          data-variant="blanco"
+          data-variant="glass"
           aria-label={`Elegir ${product.variants.label.toLowerCase()} de ${product.name}`}
         >
           Elegir {product.variants.label.toLowerCase()}
@@ -104,7 +104,7 @@ function ShowcaseItem({ product, index }: { product: Product; index: number }) {
         <button
           type="button"
           className="btn-toy mt-4 h-11 px-5 text-[15px]"
-          data-variant="blanco"
+          data-variant="glass"
           onClick={() => addToCart(product)}
           aria-label={`Agregar ${product.name} al pedido`}
         >

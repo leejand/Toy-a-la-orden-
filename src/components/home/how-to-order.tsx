@@ -108,7 +108,7 @@ export function HowToOrder() {
               className="relative"
               style={{ '--tilt': `${s.tilt}deg` } as CSSProperties}
             >
-              <div className="group sticker-card relative flex h-full rotate-[var(--tilt)] flex-col bg-crema px-6 pt-20 pb-7 transition-transform duration-500 ease-[var(--ease-bounce)] hover:rotate-0 hover:-translate-y-1.5">
+              <div className="group glass-card relative flex h-full rotate-[var(--tilt)] flex-col px-6 pt-20 pb-7 transition-transform duration-500 ease-[var(--ease-bounce)] hover:rotate-0 hover:-translate-y-1.5">
                 {/* Boxy saliendo de un estallido del color del paso */}
                 <div className="absolute -top-14 right-3 size-32 md:size-36">
                   <Burst color={s.color} className="absolute inset-0 size-full transition-[rotate,scale] duration-700 ease-[var(--ease-bounce)] group-hover:scale-110 group-hover:rotate-[30deg]" />
@@ -124,8 +124,8 @@ export function HowToOrder() {
                 <span className="absolute -top-6 left-5 grid size-16 place-items-center rounded-full border-[3px] border-tinta bg-amarillo font-display text-2xl text-tinta shadow-[0_4px_0_0_#151837]">
                   {s.n}
                 </span>
-                <h3 className="font-display text-2xl text-morado">{s.title}</h3>
-                <p className="mt-2 text-lg text-tinta">{s.text}</p>
+                <h3 className="font-display text-2xl text-white">{s.title}</h3>
+                <p className="mt-2 text-lg text-white">{s.text}</p>
               </div>
               {i < steps.length - 1 && (
                 <StepArrow flip={i % 2 === 1} className="absolute top-1/2 -right-11 z-10 hidden w-16 -translate-y-1/2 md:block lg:-right-12 lg:w-20" />

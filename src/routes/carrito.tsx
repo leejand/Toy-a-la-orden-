@@ -34,12 +34,12 @@ export const Route = createFileRoute('/carrito')({
 const CUSTOMER_KEY = 'toy-a-la-orden:customer:v1'
 
 const fieldClass =
-  'h-13 rounded-2xl border-[3px] border-tinta bg-white px-4 text-lg shadow-[0_3px_0_0_#151837] placeholder:text-tinta/40 md:text-lg focus-visible:ring-4 focus-visible:ring-pelota/40 focus-visible:border-tinta aria-invalid:border-rojo aria-invalid:ring-rojo/20'
+  'h-13 rounded-2xl border-[3px] border-tinta bg-white px-4 text-lg text-tinta shadow-[0_3px_0_0_#151837] placeholder:text-tinta/40 md:text-lg focus-visible:ring-4 focus-visible:ring-pelota/40 focus-visible:border-tinta aria-invalid:border-rojo aria-invalid:ring-rojo/20'
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null
   return (
-    <p id={id} role="alert" className="mt-1.5 text-base font-semibold text-rojo">
+    <p id={id} role="alert" className="mt-2 inline-block rounded-lg bg-rojo px-2.5 py-1 text-base font-semibold text-white">
       {message}
     </p>
   )
@@ -134,12 +134,12 @@ function CartPage() {
             </TLink>
           </div>
         ) : sentUrl ? (
-          <div className="sticker-card mx-auto flex max-w-xl flex-col items-center gap-4 p-8 text-center" data-testid="order-ready">
+          <div className="glass-card mx-auto flex max-w-xl flex-col items-center gap-4 p-8 text-center" data-testid="order-ready">
             <img src="/brand/boxy/celebrando.webp" alt="" className="h-40 w-auto animate-bob" />
-            <h2 ref={readyTitle} tabIndex={-1} className="font-display text-4xl text-morado outline-none">
+            <h2 ref={readyTitle} tabIndex={-1} className="font-display text-4xl text-white outline-none">
               ¡Tu pedido está listo!
             </h2>
-            <p className="text-lg text-tinta/80">
+            <p className="text-lg text-white">
               Abrimos WhatsApp con tu pedido. Si no se abrió, toca el botón para enviarlo. Te responderemos a la orden.
             </p>
             <a
@@ -156,7 +156,7 @@ function CartPage() {
               <button
                 type="button"
                 className="btn-toy h-12 px-6 text-base"
-                data-variant="blanco"
+                data-variant="glass"
                 onClick={() => {
                   cart.clear()
                   setSent(null)
@@ -181,7 +181,7 @@ function CartPage() {
                 {items.map(({ key, product, qty, lineTotal, variant, label }) => (
                   <li
                     key={key}
-                    className="sticker-card grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 p-3 @lg:grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] @lg:gap-x-4 @lg:p-4"
+                    className="glass-card grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 p-3 @lg:grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] @lg:gap-x-4 @lg:p-4"
                     data-testid="cart-page-line"
                   >
                     <TLink
@@ -193,20 +193,20 @@ function CartPage() {
                       <ProductVisual product={product} sizes="96px" alt="" />
                     </TLink>
                     <div className="min-w-0">
-                      <p className="font-display text-lg leading-tight break-words text-morado @lg:text-xl">{product.name}</p>
+                      <p className="font-display text-lg leading-tight break-words text-white @lg:text-xl">{product.name}</p>
                       {variant && product.variants && (
-                        <p className="text-base font-semibold text-tinta">
+                        <p className="text-base font-semibold text-white">
                           {product.variants.label}: {variant}
                         </p>
                       )}
-                      <p className="text-base text-tinta/75">
+                      <p className="text-base text-white/90">
                         {formatPrice(product.price)} c/u · {getCategory(product.category)?.short}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => cart.remove(key)}
-                      className="-mt-1 -mr-1 grid size-11 place-items-center self-start rounded-full text-rojo hover:bg-rojo/10 @lg:order-last @lg:m-0 @lg:self-center"
+                      className="-mt-1 -mr-1 grid size-11 place-items-center self-start rounded-full text-white hover:bg-rojo @lg:order-last @lg:m-0 @lg:self-center"
                       aria-label={`Quitar ${label} del pedido`}
                     >
                       <Trash2 className="size-5" />
@@ -233,13 +233,13 @@ function CartPage() {
               noValidate
               // @container: los radios y la dirección van en 2 columnas solo si el formulario es ancho.
               // Sticky solo en pantallas altas: con ~1000px de formulario, en 1440×900 o 1024×768 el botón de enviar quedaba fuera de la pantalla.
-              className="@container sticker-card min-w-0 space-y-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 p-5 sm:p-6 md:p-8 [@media(min-width:1024px)_and_(min-height:1100px)]:sticky [@media(min-width:1024px)_and_(min-height:1100px)]:top-24"
+              className="@container glass-card min-w-0 space-y-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 p-5 sm:p-6 md:p-8 [@media(min-width:1024px)_and_(min-height:1100px)]:sticky [@media(min-width:1024px)_and_(min-height:1100px)]:top-24"
               aria-labelledby="checkout-title"
               data-testid="checkout-form"
             >
               <div className="flex items-center gap-3">
                 <img src="/brand/boxy/guino.webp" alt="" className="h-16 w-auto" />
-                <h2 id="checkout-title" className="font-display text-3xl text-morado">
+                <h2 id="checkout-title" className="font-display text-3xl text-white">
                   Tus datos
                 </h2>
               </div>
@@ -263,7 +263,7 @@ function CartPage() {
 
               <div>
                 <Label htmlFor="phone" className="mb-2 text-lg font-semibold">
-                  Teléfono <span className="font-normal text-tinta/60">(opcional)</span>
+                  Teléfono <span className="font-normal text-white/85">(opcional)</span>
                 </Label>
                 <Input
                   id="phone"
@@ -292,14 +292,14 @@ function CartPage() {
                           key={o.value}
                           htmlFor={`delivery-${o.value}`}
                           className={cn(
-                            'flex cursor-pointer items-start gap-3 rounded-2xl border-[3px] border-tinta p-4 transition-[background-color,translate] duration-200 hover:-translate-y-0.5',
-                            field.value === o.value ? 'bg-amarillo shadow-[0_4px_0_0_#151837]' : 'bg-white',
+                            'flex cursor-pointer items-start gap-3 rounded-2xl border-[3px] p-4 transition-[background-color,translate] duration-200 hover:-translate-y-0.5',
+                            field.value === o.value ? 'border-tinta bg-amarillo text-tinta shadow-[0_4px_0_0_#151837]' : 'border-white/70 bg-white/15 text-white',
                           )}
                         >
-                          <RadioGroupItem id={`delivery-${o.value}`} value={o.value} className="mt-1 size-5 border-[3px] border-tinta" />
+                          <RadioGroupItem id={`delivery-${o.value}`} value={o.value} className="mt-1 size-5 border-[3px] border-current text-current" />
                           <span>
                             <span className="block text-lg font-semibold">{o.label}</span>
-                            <span className="block text-sm font-normal text-tinta/70">{o.hint}</span>
+                            <span className="block text-sm font-normal opacity-85">{o.hint}</span>
                           </span>
                         </Label>
                       ))}
@@ -323,15 +323,15 @@ function CartPage() {
                             htmlFor={`store-${st.id}`}
                             className={cn(
                               'flex cursor-pointer items-start gap-3 rounded-2xl border-[3px] p-4 transition-[background-color,translate] duration-200 hover:-translate-y-0.5',
-                              field.value === st.id ? 'border-tinta bg-amarillo shadow-[0_4px_0_0_#151837]' : 'bg-white',
-                              formState.errors.store ? 'border-rojo' : 'border-tinta',
+                              field.value === st.id ? 'border-tinta bg-amarillo text-tinta shadow-[0_4px_0_0_#151837]' : 'bg-white/15 text-white',
+                              field.value !== st.id && (formState.errors.store ? 'border-rojo' : 'border-white/70'),
                             )}
                           >
-                            <RadioGroupItem id={`store-${st.id}`} value={st.id} className="mt-1 size-5 border-[3px] border-tinta" />
+                            <RadioGroupItem id={`store-${st.id}`} value={st.id} className="mt-1 size-5 border-[3px] border-current text-current" />
                             <span>
                               <span className="block text-lg font-semibold">Sede {st.name}</span>
-                              <span className="block text-sm font-normal text-tinta/75">{st.address}</span>
-                              <span className="block text-sm font-normal text-tinta/75">WhatsApp {st.phoneDisplay}</span>
+                              <span className="block text-sm font-normal opacity-85">{st.address}</span>
+                              <span className="block text-sm font-normal opacity-85">WhatsApp {st.phoneDisplay}</span>
                             </span>
                           </Label>
                         ))}
@@ -378,14 +378,14 @@ function CartPage() {
                 </div>
               )}
 
-              <label className="flex cursor-pointer items-center gap-3 rounded-2xl border-[3px] border-dashed border-tinta/50 p-4 text-lg font-semibold">
+              <label className="flex cursor-pointer items-center gap-3 rounded-2xl border-[3px] border-dashed border-white/60 bg-white/10 p-4 text-lg font-semibold">
                 <input type="checkbox" className="size-6 accent-morado" {...register('giftWrap')} />
                 🎁 Envolver para regalo
               </label>
 
               <div>
                 <Label htmlFor="notes" className="mb-2 text-lg font-semibold">
-                  Notas <span className="font-normal text-tinta/60">(opcional)</span>
+                  Notas <span className="font-normal text-white/85">(opcional)</span>
                 </Label>
                 <Textarea
                   id="notes"
@@ -403,7 +403,7 @@ function CartPage() {
               <button type="submit" className="btn-toy h-16 w-full px-4 text-lg sm:text-xl" data-variant="whatsapp" data-testid="send-order">
                 <WhatsAppIcon className="size-6" /> Enviar por WhatsApp
               </button>
-              <p className="text-center text-sm text-tinta/75">Se abrirá WhatsApp con tu pedido listo para enviar.</p>
+              <p className="text-center text-sm text-white/90">Se abrirá WhatsApp con tu pedido listo para enviar.</p>
             </form>
 
             <CartUpsells cartProducts={items.map((i) => i.product)} className="mt-0 min-w-0 lg:col-start-1 lg:row-start-2" />

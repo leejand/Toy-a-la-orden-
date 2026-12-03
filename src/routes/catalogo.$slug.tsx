@@ -282,7 +282,7 @@ function ProductDetail({ product }: { product: Product }) {
                   {/* En celulares angostos "Preguntar por WhatsApp" partía el botón en dos líneas */}
                   <WhatsAppIcon className="size-5 shrink-0" /> Preguntar<span className="max-[399px]:hidden"> por WhatsApp</span>
                 </a>
-                <button type="button" onClick={share} className="btn-toy h-13 px-5 text-base" data-variant="blanco" aria-label={`Compartir ${product.name}`}>
+                <button type="button" onClick={share} className="btn-toy h-13 px-5 text-base" data-variant="glass" aria-label={`Compartir ${product.name}`}>
                   <Share2 className="size-5" aria-hidden /> <span className="max-sm:sr-only">Compartir</span>
                 </button>
               </div>

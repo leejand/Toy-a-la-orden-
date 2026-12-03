@@ -44,7 +44,8 @@ export function CartUpsells({ cartProducts, compact = false, className }: { cart
           <li
             key={p.id}
             data-testid="upsell-item"
-            className={cn('sticker-card flex min-w-0 flex-col animate-in fade-in zoom-in-95', compact ? 'p-2' : 'p-3')}
+            // En la página (fondo azul) van de vidrio; en el cajón (fondo crema) siguen blancas
+            className={cn('flex min-w-0 flex-col animate-in fade-in zoom-in-95', compact ? 'sticker-card p-2' : 'glass-card p-3')}
           >
             <TLink
               to="/catalogo/$slug"
@@ -55,10 +56,17 @@ export function CartUpsells({ cartProducts, compact = false, className }: { cart
             >
               <ProductVisual product={p} sizes={compact ? '110px' : '(min-width: 1280px) 180px, 45vw'} alt="" />
             </TLink>
-            <p className={cn('mt-2 line-clamp-2 font-display leading-tight text-morado', compact ? 'min-h-8 text-sm' : 'min-h-10 text-base md:text-lg')}>
+            <p className={cn('mt-2 line-clamp-2 font-display leading-tight', compact ? 'min-h-8 text-sm text-morado' : 'min-h-10 text-base text-white md:text-lg')}>
               {p.name}
             </p>
-            <p className={cn('mb-auto font-display text-tinta', compact ? 'text-sm' : 'text-lg')}>{formatPrice(p.price)}</p>
+            <p
+              className={cn(
+                'mb-auto font-display text-tinta',
+                compact ? 'text-sm' : 'mt-1 w-fit -rotate-2 rounded-lg border-2 border-tinta bg-amarillo px-2 py-0.5 text-lg shadow-[0_3px_0_0_#151837]',
+              )}
+            >
+              {formatPrice(p.price)}
+            </p>
             <button
               type="button"
               onClick={() => addToCart(p)}

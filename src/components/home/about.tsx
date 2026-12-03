@@ -97,15 +97,15 @@ function InfoCard({ icon: Icon, color, title, children, tilt = 0, reveal }: { ic
   return (
     <div
       data-reveal={reveal}
-      className="sticker-card flex gap-4 bg-crema p-5 transition-transform duration-500 ease-[var(--ease-bounce)] hover:rotate-0 hover:-translate-y-1 md:p-6"
+      className="glass-card flex gap-4 p-5 transition-transform duration-500 ease-[var(--ease-bounce)] hover:rotate-0 hover:-translate-y-1 md:p-6"
       style={{ rotate: `${tilt}deg` }}
     >
       <span className="grid size-12 shrink-0 place-items-center rounded-full border-[3px] border-tinta shadow-[0_3px_0_0_#151837]" style={{ backgroundColor: color }}>
         <Icon className="size-6 text-tinta" aria-hidden strokeWidth={2.4} />
       </span>
       <div className="min-w-0">
-        <h3 className="font-display text-xl leading-tight text-morado md:text-2xl">{title}</h3>
-        <div className="mt-1.5 text-base leading-relaxed text-tinta md:text-[1.05rem]">{children}</div>
+        <h3 className="font-display text-xl leading-tight text-white md:text-2xl">{title}</h3>
+        <div className="mt-1.5 text-base leading-relaxed text-white md:text-[1.05rem]">{children}</div>
       </div>
     </div>
   )
@@ -166,19 +166,19 @@ export function About() {
               className="pointer-events-none absolute -top-20 right-2 h-24 w-auto rotate-6 md:-top-24 md:h-28"
             />
             <InfoCard icon={Rocket} color="#FDD501" title="Nuestra historia" tilt={-1} reveal={0}>
-              Somos dos jóvenes emprendedores y <strong>Toy a la Orden</strong> es nuestra personalidad hecha juguetería:
+              Somos dos jóvenes emprendedores y <strong className="text-amarillo">Toy a la Orden</strong> es nuestra personalidad hecha juguetería:
               alegre, divertida y siempre lista para atenderte.
             </InfoCard>
 
             {/* Valores en tarjetitas */}
             <ul className="grid grid-cols-2 gap-3 md:gap-4">
               {personality.map((p, i) => (
-                <li key={p.title} data-reveal={0.12 + i * 0.05} className="sticker-card min-w-0 bg-white p-4">
+                <li key={p.title} data-reveal={0.12 + i * 0.05} className="glass-card min-w-0 p-4">
                   <span className="grid size-9 place-items-center rounded-full border-2 border-tinta" style={{ backgroundColor: p.color }}>
                     <p.icon className="size-5 text-tinta" aria-hidden strokeWidth={2.4} />
                   </span>
-                  <p className="mt-2 font-display text-lg leading-tight text-morado">{p.title}</p>
-                  <p className="mt-1 text-base leading-snug text-tinta">{p.text}</p>
+                  <p className="mt-2 font-display text-lg leading-tight text-white">{p.title}</p>
+                  <p className="mt-1 text-base leading-snug text-white/90">{p.text}</p>
                 </li>
               ))}
             </ul>

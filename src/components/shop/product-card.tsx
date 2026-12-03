@@ -155,7 +155,7 @@ export function ProductCard({
               to="/catalogo/$slug"
               params={{ slug: product.slug }}
               className="btn-toy relative z-10 mt-2.5 h-11 w-full px-2 text-sm whitespace-nowrap md:mt-3 md:text-[15px]"
-              data-variant="blanco"
+              data-variant="glass"
               aria-label={`Elegir ${product.variants.label.toLowerCase()} de ${product.name}`}
               data-testid="choose-variant"
             >

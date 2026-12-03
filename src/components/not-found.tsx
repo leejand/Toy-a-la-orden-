@@ -12,7 +12,7 @@ export function NotFound() {
         <TLink to="/" className="btn-toy h-14 px-7 text-lg">
           Ir al inicio
         </TLink>
-        <TLink to="/catalogo" className="btn-toy h-14 px-7 text-lg" data-variant="blanco">
+        <TLink to="/catalogo" className="btn-toy h-14 px-7 text-lg" data-variant="glass">
           Ver catálogo
         </TLink>
       </div>

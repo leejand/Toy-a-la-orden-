@@ -344,6 +344,33 @@
     --btn-bg: #fff;
     --btn-fg: var(--color-tinta);
   }
+  /* Botón de vidrio: translúcido con brillo arriba (reemplaza al blanco sobre fondos azules) */
+  .btn-toy[data-variant='glass'] {
+    --btn-fg: #fff;
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.12) 55%, rgb(255 255 255 / 0.22)),
+      rgb(0 70 170 / 0.3);
+    border-color: rgb(255 255 255 / 0.8);
+    text-shadow: 0 1px 0 rgb(21 24 55 / 0.35);
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.75),
+      0 5px 0 0 rgb(21 24 55 / 0.55);
+  }
+  @media (hover: hover) {
+    .btn-toy[data-variant='glass']:hover {
+      background:
+        linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.2) 55%, rgb(255 255 255 / 0.3)),
+        rgb(0 70 170 / 0.3);
+      box-shadow:
+        inset 0 2px 0 rgb(255 255 255 / 0.8),
+        0 8px 0 0 rgb(21 24 55 / 0.55);
+    }
+  }
+  .btn-toy[data-variant='glass']:active {
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.75),
+      0 1px 0 0 rgb(21 24 55 / 0.55);
+  }
   .btn-toy[data-variant='whatsapp'] {
     --btn-bg: #25d366;
     --btn-fg: var(--color-tinta);
